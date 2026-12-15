@@ -20,7 +20,7 @@ LAYOUT  header, one filter row, the board; tap a row for lines across books
 */
 :root{color-scheme:dark;
   --bg:#111827;--card:#0b1121;--line:#212735;--hover:#111a2e;--text:#e5eeff;--muted:#8c95ad;
-  --pp:#8000ff;--ud:#f2b400;--sl:#14bfe0;--bt:#ff4d8d;--dk:#53d769;--tp:#ff8a00;
+  --pp:#8000ff;--ud:#f2b400;--sl:#14bfe0;--bt:#ff4d8d;--dk:#53d769;--tp:#ff8a00;--gp:#ff1f6a;
   --gap:#10b45a;--warn:#ff8d7a;--accent:#8000ff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -392,6 +392,7 @@ const BOOKS = {
   ud:{ label:"Underdog",   short:"U", color:"var(--ud)" },
   sl:{ label:"Sleeper",    short:"S", color:"var(--sl)" },
   bt:{ label:"Betr",       short:"B", color:"var(--bt)" },
+  gp:{ label:"GetPicks",   short:"G", color:"var(--gp)" },
   dk:{ label:"Pick6",      short:"D", color:"var(--dk)" },
   tp:{ label:"Thunderpick",short:"T", color:"var(--tp)" },
 };
@@ -600,7 +601,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const fmt=n=>(Math.round(n*100)/100).toString();
 const fmtTime=s=>{ if(!s) return ""; const d=new Date(s); return isNaN(d)?"":d.toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}); };
 const ago=t=>{ if(!t) return ""; const m=Math.round((Date.now()-t)/60000); return m<1?"just now":m<60?`${m}m ago`:`${Math.round(m/60)}h ago`; };
-const BOOK_SITE={pp:"prizepicks.com",ud:"underdogfantasy.com",sl:"sleeper.com",bt:"betr.app",dk:"pick6.draftkings.com",tp:"thunderpick.io"};
+const BOOK_SITE={pp:"prizepicks.com",ud:"underdogfantasy.com",sl:"sleeper.com",bt:"betr.app",dk:"pick6.draftkings.com",tp:"thunderpick.io",gp:"getpicks.app"};
 // Each book's own site icon; falls back to the letter if it can't load
 const LOGO=id=>`<span class="logo" style="background:${BOOKS[id].color}" title="${BOOKS[id].label}">${BOOK_SITE[id]?`<img src="https://www.google.com/s2/favicons?domain=${BOOK_SITE[id]}&sz=128" alt="" loading="lazy" onerror="this.remove()">`:""}<b>${BOOKS[id].short}</b></span>`;
 
