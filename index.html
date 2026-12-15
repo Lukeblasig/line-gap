@@ -31,7 +31,8 @@ button{cursor:pointer}
 header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .sub{color:var(--muted);font-size:13px;margin-top:4px}
-.hbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.hbtns{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-left:auto}
+.hrow{display:flex;gap:8px;align-items:center}
 .btn{height:38px;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:0 14px;font-weight:600;font-size:14px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn,.seg button,#games,.filters input{transition:transform .14s cubic-bezier(.2,.8,.2,1),background .14s,border-color .14s,color .14s,box-shadow .14s}
@@ -46,15 +47,23 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .seg button{border:0;background:var(--card);height:36px;min-width:40px;padding:0 12px;font-weight:700;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
-.upd{color:var(--muted);font-size:12px;width:100%;text-align:right}
-.live{width:100%;display:flex;justify-content:flex-end;align-items:center;gap:10px;font-size:12px}
+.meta{width:100%;display:flex;justify-content:flex-end;align-items:center;gap:12px;flex-wrap:wrap}
+.upd{color:var(--muted);font-size:12px}
+.live{display:flex;align-items:center;gap:8px;font-size:12px}
 .live a{color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:5px;padding:2px 6px;border-radius:6px;transition:color .14s,background .14s}
 .live a:hover{color:var(--text);background:#18203a}
 .live .ld{width:7px;height:7px;border-radius:50%;background:#64748b;font-style:normal}
 .live .ld.on{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
 .live button{border:1px solid var(--line);background:var(--card);color:var(--text);font-size:12px;font-weight:600;padding:3px 9px;border-radius:7px;transition:border-color .14s,background .14s,transform .14s}
 .live button:hover{border-color:#3a4566;background:#18203a;transform:translateY(-1px)}
-@media(max-width:700px){.live{justify-content:flex-start}}
+@media(max-width:700px){.meta{justify-content:flex-start}}
+.shelf{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px 3px 3px 10px}
+.shelf>span{font-size:12px;font-weight:600;color:var(--muted)}
+.shelf .seg{border:0}
+.shelf .seg button{display:inline-flex;align-items:center;gap:6px;border-radius:7px}
+.shelf .seg button .logo{width:18px;height:18px;font-size:9px}
+.shelf .seg button[disabled]{opacity:.4;cursor:not-allowed}
+
 .banner{border:1px solid #5a2a2a;background:#2a1517;color:#ffd0c8;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px}
 .banner.info{border-color:var(--line);background:var(--card);color:var(--muted)}
 .banner a{color:inherit;font-weight:700}
@@ -213,15 +222,14 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 <div class="wrap">
   <header>
     <div>
-      <h1 style="display:flex;align-items:center;gap:10px">Esports Line Gap <span class="bkset"><button class="gear" id="booksBtn" aria-label="Choose which books to compare" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button><div class="bkmenu" id="booksMenu" hidden><b>Book settings</b><span>Choose which books to compare</span><div id="booksList"></div></div></span></h1>
+      <h1>Esports Line Gap</h1>
       <div class="sub">Pick a book to see its lines against the average of every other book. Hover a row for all lines.</div>
     </div>
     <div class="hbtns">
-      <div class="seg" id="mode"><button data-v="num" aria-pressed="true" title="Gap in points">#</button><button data-v="pct" aria-pressed="false" title="Gap in percent">%</button></div>
+      <div class="hrow"><div class="seg" id="mode"><button data-v="num" aria-pressed="true" title="Gap in points">#</button><button data-v="pct" aria-pressed="false" title="Gap in percent">%</button></div>
       <button class="btn primary" id="refresh">Refresh</button>
-      <button class="btn" id="settingsBtn">Settings</button>
-      <div class="upd" id="updated"></div>
-      <div class="live" id="liveTabs"></div>
+      <button class="btn" id="settingsBtn">Settings</button></div>
+      <div class="meta"><span class="upd" id="updated"></span><span class="live" id="liveTabs"></span></div>
     </div>
   </header>
 
@@ -250,7 +258,8 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
   <div class="filters">
     <select id="games" aria-label="Game"></select>
     <input id="q" type="search" placeholder="Search player or team" aria-label="Search">
-    <div class="seg" id="minBooks" title="How many books have this line"><button data-v="1">All</button><button data-v="2">2+ books</button><button data-v="3">3+</button><button data-v="4">4+</button></div>
+    <span class="bkset"><button class="gear" id="booksBtn" aria-label="Choose which books to compare" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button><div class="bkmenu" id="booksMenu" hidden><b>Book settings</b><span>Choose which books to compare</span><div id="booksList"></div></div></span>
+    <div class="shelf"><span>Compare to</span><div class="seg" id="vsSeg"></div></div>
   </div>
 
   <div class="board">
@@ -380,7 +389,7 @@ const store = {
   get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } },
   set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
 };
-const state = { udSport:"", mode:"num", game:"ALL", q:"", min:0, mviews:{}, off:new Set(JSON.parse(localStorage.getItem("eslg:off")||"[]")), minBooks:+(localStorage.getItem("eslg:minBooks")||2), book:localStorage.getItem("eslg:book")||"pp", limit:50,
+const state = { udSport:"", mode:"num", game:"ALL", q:"", min:0, mviews:{}, vs:localStorage.getItem("eslg:vs")||"all", off:new Set(JSON.parse(localStorage.getItem("eslg:off")||"[]")), minBooks:+(localStorage.getItem("eslg:minBooks")||2), book:localStorage.getItem("eslg:book")||"pp", limit:50,
   books:{}, at:{}, errors:{}, props:[], loading:false, addon:null };
 
 function findArr(j,key){
@@ -662,7 +671,8 @@ function cols(){ return window.matchMedia("(max-width:700px)").matches
 /* The selected book's line vs the average of every other book (fair lines where there are odds) */
 function view(p, id){
   const me=p.books[id]; if(!me) return null;
-  const others=Object.entries(p.books).filter(([b])=>b!==id).map(([,r])=>r.eff);
+  const rv=rival(id), one=state.vs==="one";
+  const others=one ? (p.books[rv]?[p.books[rv].eff]:[]) : Object.entries(p.books).filter(([b])=>b!==id).map(([,r])=>r.eff);
   const avg=others.length? others.reduce((a,b)=>a+b,0)/others.length : null;
   const diff=avg==null?0:+(avg-me.eff).toFixed(2); // + = this book is lower → over
   let lean=diff>0.001?"OVER":diff<-0.001?"UNDER":"";
@@ -671,16 +681,19 @@ function view(p, id){
   let consensus=null;
   if(lean&&others.length>=2){ const lo=Math.min(...others), hi=Math.max(...others);
     if(hi-lo<=0.5&&Math.abs(diff)>=Math.max(0.75,avg*0.04)) consensus={n:others.length, at:+avg.toFixed(1)}; }
-  return { p, me, avg, gap:Math.abs(diff), pct: avg? +(Math.abs(diff)/avg*100).toFixed(1):0, lean, consensus };
+  return { p, me, avg, n:others.length, gap:Math.abs(diff), pct: avg? +(Math.abs(diff)/avg*100).toFixed(1):0, lean, consensus };
 }
 let VCACHE={}; // each book's rows, worked out once per data load
+// "Compare to": every other book, or just one rival (Underdog; PrizePicks when you're on Underdog)
+const rival=id=>id==="ud"?"pp":"ud";
 function bookRows(id){ return VCACHE[id]||(VCACHE[id]=state.props.map(p=>view(p,id)).filter(Boolean)); }
 function rows(){
-  let r=bookRows(state.book).filter(v=>v.lean&&v.p.n>=state.minBooks);
+  let r=bookRows(state.book).filter(v=>v.lean);
   if(state.game!=="ALL") r=r.filter(v=>v.p.league===state.game);
   if(state.q){ const q=state.q.toLowerCase(); r=r.filter(v=>(v.p.player||"").toLowerCase().includes(q)||(v.p.match||"").toLowerCase().includes(q)); }
   if(state.min>0) r=r.filter(v=>(state.mode==="num"?v.gap:v.pct)>=state.min);
-  return r.sort((a,b)=>(!!b.lean-!!a.lean)||(state.mode==="num"?b.gap-a.gap:b.pct-a.pct)||a.p.player.localeCompare(b.p.player));
+  // biggest gap first; on a tie, the lowest line first (same gap = a bigger share of the line)
+  return r.sort((a,b)=>(state.mode==="num"?b.gap-a.gap:b.pct-a.pct)||((a.me.fair??a.me.line)-(b.me.fair??b.me.line))||a.p.player.localeCompare(b.p.player));
 }
 function render(){
   const books=activeBooks();
@@ -692,25 +705,26 @@ function render(){
     else if(state.addon==="failed") bn.push('PrizePicks: the add-on couldn\'t reach PrizePicks. Open app.prizepicks.com once in this browser, then tap Refresh.');
     else if(!state.addon) bn.push(`<span data-info></span>PrizePicks needs the free browser add-on to load automatically. <a href="${WBASE()}/linegap.user.js" target="_blank" rel="noopener">Install it</a> (needs Tampermonkey), then reload. Or paste it in Settings.`);
   }
-  if(WORKER_URL && state.addonChecked && !String(state.addonVersion||"").startsWith("2.3"))
-    bn.push(`Betr and ParlayPlay need the latest Line Gap add-on (2.3). <a href="${WBASE()}/linegap.user.js" target="_blank" rel="noopener">Install or update it here</a> (Tampermonkey), then reload this page.`);
+  if(WORKER_URL && state.addonChecked && !String(state.addonVersion||"").startsWith("2.4"))
+    bn.push(`Betr and ParlayPlay need the latest Line Gap add-on (2.4). <a href="${WBASE()}/linegap.user.js" target="_blank" rel="noopener">Install or update it here</a> (Tampermonkey), then reload this page.`);
   $("#banners").innerHTML=bn.map(t=>`<div class="banner${t.includes("data-info")?" info":""}">${t}</div>`).join("");
   const last=Math.max(0,...Object.values(state.at).filter(Boolean));
   if(!busy) $("#updated").textContent = last?`Updated ${ago(last)}`:"";
   renderLive();
   document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===state.mode));
-  document.querySelectorAll("#minBooks button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v===state.minBooks));
+  const rv=rival(state.book);
+  $("#vsSeg").innerHTML=`<button data-v="all" aria-pressed="${state.vs!=="one"}">All books</button><button data-v="one" aria-pressed="${state.vs==="one"}" ${state.off.has(rv)||!(state.books[rv]||[]).length?"disabled":""}>${LOGO(rv)}${BOOKS[rv].label}</button>`;
   // book picker
   if(books.length&&!books.includes(state.book)) state.book=books[0];
   $("#picker").innerHTML=books.map(id=>{
     const B=BOOKS[id];
-    if(id!==state.book){ const e=bookRows(id).filter(v=>v.p.n>=2&&v.lean).length;
+    if(id!==state.book){ const e=bookRows(id).filter(v=>v.lean).length;
       return `<button class="bkbtn" data-b="${id}" data-tip="${B.label} · ${e} with an edge" aria-label="${B.label}, ${e} with an edge" style="--c:${B.color}">${LOGO(id)}${e?`<span class="bdg">${e>99?"99+":e}</span>`:""}</button>`; }
-    const all=bookRows(id), edge=all.filter(v=>v.p.n>=2&&v.lean).length;
+    const all=bookRows(id), edge=all.filter(v=>v.lean).length;
     return `<button class="bkbtn on" data-b="${id}" aria-pressed="true" style="--c:${B.color}">${LOGO(id)}<span class="nm">${B.label}<small>${all.length} lines</small></span><span class="ct">${edge}<small>WITH AN EDGE</small></span></button>`;
   }).join("");
   // game chips
-  const counts={}; for(const v of bookRows(state.book)) if(v.lean&&v.p.n>=state.minBooks) counts[v.p.league]=(counts[v.p.league]||0)+1;
+  const counts={}; for(const v of bookRows(state.book)) if(v.lean) counts[v.p.league]=(counts[v.p.league]||0)+1;
   const games=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
   if(state.game!=="ALL"&&!games.includes(state.game)) state.game="ALL";
   const total=Object.values(counts).reduce((a,b)=>a+b,0);
@@ -741,7 +755,7 @@ function render(){
       <div class="who"><b>${esc(p.player)}<span class="tag">${esc(GAME_NAMES[p.league]||p.league)}</span>${copyBtn(p.player)}</b><span class="mt2">${esc(matchName(p.match))}${p.match&&p.start?" · ":""}${fmtTime(p.start)}</span><span class="prop">${esc(p.stat)}</span></div>
       <div class="prop colProp">${esc(p.stat)}</div>
       <div class="c">${arw}<span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span>${me.fair!=null?`<span class="sub2">line ${fmt(me.line)}</span>`:""}</div>
-      <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg">${fmt(+v.avg.toFixed(1))}</span><span class="sub2">${p.n-1} book${p.n>2?"s":""}</span>`}</div>
+      <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg">${fmt(+v.avg.toFixed(1))}</span><span class="sub2">${state.vs==="one"?BOOKS[rival(state.book)].label:`${v.n} book${v.n>1?"s":""}`}</span>`}</div>
       <div class="c colProp"><span class="gapn">${g||'<span class="dash">–</span>'}</span></div>
       <div class="c">${v.lean?`<span class="lean ${v.lean==="OVER"?"o":"u"}">${v.consensus?`<i class="cdot" title="${v.consensus.n} books agree at ${fmt(v.consensus.at)}. ${B.label} is at ${fmt(me.fair??me.line)}."></i>`:""}${v.lean}</span>`:'<span class="dash">–</span>'}${v.lean?`<span class="sub2" style="position:static">${g}</span>`.replace('class="sub2"','class="sub2 mob"'):""}</div>
     </div>${state.open===p.id?`<div class="xp">${matchView(v)}</div>`:""}`; }).join("")+(r.length>shown.length?`<button class="more" id="more"><span class="spin"></span>Loading more… ${r.length-shown.length} left</button>`:"");
@@ -851,7 +865,7 @@ document.addEventListener("click",()=>{ $("#booksMenu").hidden=true; $("#booksBt
 $("#booksList").addEventListener("change",e=>{ const id=e.target.dataset.book; if(!id) return;
   if(e.target.checked) state.off.delete(id); else state.off.add(id);
   store.set("eslg:off",[...state.off]); compute(); render(); renderBooksMenu(); });
-$("#minBooks").addEventListener("click",e=>{ const v=e.target.closest("button")?.dataset.v; if(v){ state.minBooks=+v; localStorage.setItem("eslg:minBooks",v); state.limit=50; render(); } });
+$("#vsSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.disabled) return; state.vs=b.dataset.v; localStorage.setItem("eslg:vs",state.vs); VCACHE={}; state.limit=50; render(); });
 $("#picker").addEventListener("click",e=>{ const b=e.target.closest("[data-b]")?.dataset.b; if(b){ state.book=b; localStorage.setItem("eslg:book",b); state.limit=50; render(); } });
 if(window.matchMedia("(hover:hover)").matches){
   let lastTip=null;

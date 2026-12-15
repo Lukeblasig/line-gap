@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Line Gap - book loader
 // @namespace    linegap
-// @version      2.3
+// @version      2.4
 // @description  Feeds Esports Line Gap: loads PrizePicks from your browser, and passes along the Betr and Pick6 lines your own open tabs already show you.
 // @match        https://bitter-firefly-1a33.luke-blasig.workers.dev/*
 // @match        https://apps.betr.app/*
@@ -118,12 +118,21 @@
     function cycle() {
       if (!document.hidden) return;
       const btns = [...document.querySelectorAll("button,[role=button],a")];
-      const sports = btns.filter((x) => ESPORTS.test((x.innerText || "").trim()));
+      const sports = btns.filter((x) => ESPORTS.test((x.innerText || "").trim()) && x.offsetParent !== null);
       const props = btns.filter((x) => /^(Kills|Headshots|Assists|Deaths)$/i.test((x.innerText || "").trim()));
       if (!props.length && sports.length) { sports[0].click(); return; }
       if (props.length) { step = (step + 1) % props.length; props[step].click(); }
       if (sports.length > 1 && step === 0) { const i = (sports.findIndex((s) => s.innerText.trim() === sportNow()) + 1) % sports.length; sports[i].click(); }
     }
+    // When the page opens on another sport (it starts on NBA), switch to the esports board once
+    let tries = 0;
+    const toEsports = setInterval(() => {
+      if (++tries > 20) return clearInterval(toEsports);
+      const hasCards = [...document.querySelectorAll("button")].some((x) => /^(Kills|Headshots)$/i.test((x.innerText || "").trim()));
+      if (hasCards) return clearInterval(toEsports);
+      const b = [...document.querySelectorAll("button")].find((x) => ESPORTS.test((x.innerText || "").trim()) && x.offsetParent !== null);
+      if (b) { b.click(); clearInterval(toEsports); }
+    }, 1000);
     setInterval(save, 3000);
     setInterval(cycle, 5000);
     return;
@@ -215,6 +224,6 @@
   GM_addValueChangeListener("cap:bt", () => sendBook("bt"));
   GM_addValueChangeListener("cap:dk", () => sendBook("dk"));
   GM_addValueChangeListener("cap:pl", () => sendBook("pl"));
-  const start = () => { send({ type: "linegap-pp-status", status: "installed" }); send({ type: "linegap-addon", version: "2.3" }); all(); };
+  const start = () => { send({ type: "linegap-pp-status", status: "installed" }); send({ type: "linegap-addon", version: "2.4" }); all(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
