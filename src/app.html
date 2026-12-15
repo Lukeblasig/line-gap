@@ -96,6 +96,7 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .tip h4{margin:0 0 6px;font-size:11px;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
 .tip .bk{padding:4px 6px}
 .bk.you{background:#1d2233}
+.bk.best .n,.bk.best .v{color:#4ade80}
 .tip .note{font-size:12px;color:#4ade80;margin-top:8px}
 /* lines across books */
 .pop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
@@ -115,7 +116,14 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .sheet .close{margin-top:12px;width:100%}
 .sheet{max-height:calc(100vh - 32px);overflow:auto;width:420px}
 .sheet h4.mt{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
-.mrow{display:grid;grid-template-columns:1fr 64px 56px 62px;align-items:center;padding:6px 8px;border-radius:7px;font-size:14px}
+.xp{background:#0d111b;border-bottom:1px solid var(--line);padding:14px 18px 16px}
+.row[aria-expanded="true"]{background:var(--hover)}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.team{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 8px}
+.team h4{margin:0 0 6px 8px;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--text)}
+.xp>.team{margin-top:14px}
+@media(max-width:700px){.teams{grid-template-columns:1fr}.xp{padding:12px}}
+.mrow{display:grid;grid-template-columns:1fr 70px 52px 52px 62px;align-items:center;padding:6px 8px;border-radius:7px;font-size:14px}
 .mrow.mh{font-size:11px;color:var(--muted);font-weight:700;padding-top:0}
 .mrow.me{background:#1d2233}
 .mrow .mn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -501,23 +509,24 @@ function render(){
   $("#list").innerHTML=shown.map((v,i)=>{ const p=v.p, me=v.me;
     const arw=me.side==="over"?`<i class="arw" title="Only the over">▲</i>`:me.side==="under"?`<i class="arw" title="Only the under">▼</i>`:"";
     const g=v.avg==null?"":state.mode==="num"?fmt(v.gap):v.pct+"%";
-    return `<div class="row" style="grid-template-columns:${gt}" data-i="${i}" tabindex="0" role="button">
+    return `<div class="row" style="grid-template-columns:${gt}" data-i="${i}" tabindex="0" role="button" aria-expanded="${state.open===p.id}">
       <div class="who"><b>${esc(p.player)}<span class="tag">${esc(GAME_NAMES[p.league]||p.league)}</span></b><span>${esc(p.match)}${p.match&&p.start?" · ":""}${fmtTime(p.start)}</span><span class="prop">${esc(p.stat)}</span></div>
       <div class="prop colProp">${esc(p.stat)}</div>
       <div class="c">${arw}<span class="pill" style="background:${B.color};color:${dark}">${fmt(me.fair??me.line)}</span>${me.fair!=null?`<span class="sub2">line ${fmt(me.line)}</span>`:""}</div>
       <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg">${fmt(+v.avg.toFixed(1))}</span><span class="sub2">${p.n-1} book${p.n>2?"s":""}</span>`}</div>
       <div class="c colProp"><span class="gapn">${g||'<span class="dash">–</span>'}</span></div>
       <div class="c">${v.lean?`<span class="lean ${v.lean==="OVER"?"o":"u"}">${v.lean}</span>`:'<span class="dash">–</span>'}${v.lean?`<span class="sub2" style="position:static">${g}</span>`.replace('class="sub2"','class="sub2 mob"'):""}</div>
-    </div>`; }).join("")+(r.length>shown.length?`<button class="more" id="more">Show more (${r.length-shown.length} left)</button>`:"");
+    </div>${state.open===p.id?`<div class="xp">${matchView(v)}</div>`:""}`; }).join("")+(r.length>shown.length?`<button class="more" id="more">Show more (${r.length-shown.length} left)</button>`:"");
   state.shown=shown;
 }
 function linesHTML(v){
   const p=v.p, id=state.book, list=Object.entries(p.books).sort((a,b)=>(b[0]===id)-(a[0]===id)||a[1].eff-b[1].eff);
   const op=OPENS[`${p.id}|${id}`];
   const moved=op&&op.v!==v.me.line?`Moved from ${fmt(op.v)} to ${fmt(v.me.line)}`:`No line movement${op?` (opened at ${fmt(op.v)})`:""}`;
-  const best=v.lean==="OVER"?"over":v.lean==="UNDER"?"under":"";
-  return { moved, rows: list.map(([b,r])=>`<div class="bk ${b===id?"you":""}">${LOGO(b)}<span class="n">${BOOKS[b].label}${b===id?" (you)":""}${r.side!=="both"?` <small style="color:var(--muted)">(${r.side} only)</small>`:""}</span><span class="v">${fmt(r.fair??r.line)}${r.fair!=null?`<small>line ${fmt(r.line)}</small>`:""}</span></div>`).join(""),
-    note: best?`<div class="note">${BOOKS[id].label} is the ${v.lean==="OVER"?"lowest":"highest"} vs the average: lean ${v.lean}</div>`:"" };
+  // the best book for the lean (highest line for UNDER, lowest for OVER) is shown in green
+  const effs=list.map(([,r])=>r.eff), bestV=v.lean==="UNDER"?Math.max(...effs):v.lean==="OVER"?Math.min(...effs):null;
+  return { moved, rows: list.map(([b,r])=>`<div class="bk ${b===id?"you":""} ${bestV!=null&&r.eff===bestV?"best":""}">${LOGO(b)}<span class="n">${BOOKS[b].label}${b===id?" (you)":""}${r.side!=="both"?` <small style="color:var(--muted)">(${r.side} only)</small>`:""}</span><span class="v">${fmt(r.fair??r.line)}${r.fair!=null?`<small>line ${fmt(r.line)}</small>`:""}</span></div>`).join(""),
+    note:"" };
 }
 function showTip(row){
   const v=state.shown[+row.dataset.i]; if(!v||v.p.n<2){ hideTip(); return; }
@@ -525,8 +534,8 @@ function showTip(row){
   tip.innerHTML=`<div class="mv">${h.moved}</div><h4>Lines across books</h4>${h.rows}${h.note}`;
   tip.classList.add("on");
   const a=row.querySelectorAll(".c")[1].getBoundingClientRect(), w=tip.offsetWidth, hh=tip.offsetHeight;
-  let x=a.left-w/2+a.width/2, y=a.top-hh-8; if(y<8) y=a.bottom+8;
-  tip.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px"; tip.style.top=Math.min(y,innerHeight-hh-8)+"px";
+  const x=a.left-w/2+a.width/2, y=Math.max(8,a.top-hh-8); // always above the row
+  tip.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px"; tip.style.top=y+"px";
 }
 function hideTip(){ $("#tip").classList.remove("on"); }
 /* ---------- The match: both teams' players on the same prop ---------- */
@@ -555,14 +564,16 @@ function matchView(v){
     const side=q===p?"a": qt&&A&&sameTeam(qt,A)?"a": qt&&Bn&&sameTeam(qt,Bn)?"b": qo&&A&&sameTeam(qo,A)?"b": qo&&Bn&&sameTeam(qo,Bn)?"a":"x";
     if(!sides[side].some(o=>o.p.player===q.player)) sides[side].push(qv);
   }
-  const avgOf=q=>{ const l=Object.values(q.books).map(r=>r.eff); return l.reduce((a,b)=>a+b,0)/l.length; };
+  const gapTxt=qv=>qv.avg==null||!qv.me?"–":state.mode==="num"?fmt(qv.gap):qv.pct+"%";
   const line=(qv)=>{ const q=qv.p, r=q.books[state.book];
     return `<div class="mrow${q===p?" me":""}"><span class="mn">${esc(q.player)}</span>
       <span class="mv2">${r?fmt(r.fair??r.line):"–"}</span>
-      <span class="mv2 avgc">${qv.avg!=null?fmt(+qv.avg.toFixed(1)):r?"–":fmt(+avgOf(q).toFixed(1))}</span>
+      <span class="mv2 avgc">${qv.avg!=null?fmt(+qv.avg.toFixed(1)):"–"}</span>
+      <span class="mv2">${gapTxt(qv)}</span>
       <span class="mv2 lean ${qv.lean==="OVER"?"o":qv.lean==="UNDER"?"u":""}">${qv.lean||"–"}</span></div>`; };
-  const block=(title,list)=>list.length?`<h4 class="mt">${esc(title)}</h4><div class="mrow mh"><span class="mn">Player</span><span class="mv2">${BOOKS[state.book].label}</span><span class="mv2">Avg</span><span class="mv2">Lean</span></div>${list.map(line).join("")}`:"";
-  return block(me.team||"His team",sides.a)+block(me.opp||"Opponent",sides.b)+block("Same match, team unknown",sides.x);
+  const block=(title,list)=>list.length?`<div class="team"><h4>${esc(title)}</h4><div class="mrow mh"><span class="mn">Player</span><span class="mv2">${BOOKS[state.book].label}</span><span class="mv2">Avg</span><span class="mv2">Gap${state.mode==="pct"?" %":""}</span><span class="mv2">Lean</span></div>${list.map(line).join("")}</div>`:"";
+  const sortL=l=>l.sort((a,b)=>(b.gap||0)-(a.gap||0));
+  return `<div class="teams">${block(me.team||"His team",sortL(sides.a))}${block(me.opp||"Opponent",sortL(sides.b))}</div>${block("Same match, team unknown",sortL(sides.x))}`;
 }
 function openSheet(v){
   hideTip(); const p=v.p, h=linesHTML(v);
@@ -592,7 +603,8 @@ if(window.matchMedia("(hover:hover)").matches){
 }
 $("#paste").addEventListener("input",e=>{ const t=e.target.value.trim(); if(t&&ingestPaste(t)) e.target.value=""; });
 $("#aliasSave").addEventListener("click",()=>{ const t=$("#aliasBox").value; ALIAS=parseAliases(t); store.set("lg:aliases",t); compute(); render(); $("#aliasMsg").textContent="Saved."; });
-$("#list").addEventListener("click",e=>{ if(e.target.id==="more"){ state.limit+=200; render(); return; } const row=e.target.closest(".row[data-i]"); if(row) openSheet(state.shown[+row.dataset.i]); });
+$("#list").addEventListener("click",e=>{ if(e.target.id==="more"){ state.limit+=200; render(); return; } const row=e.target.closest(".row[data-i]"); if(!row) return;
+  const id=state.shown[+row.dataset.i].p.id; state.open=state.open===id?null:id; hideTip(); render(); });
 $("#list").addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.matches(".row[data-i]")){ e.preventDefault(); e.target.click(); } });
 $("#pop").addEventListener("click",e=>{ if(e.target.id==="pop"||e.target.id==="closeSheet") $("#pop").classList.remove("on"); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("#pop").classList.remove("on"); });
