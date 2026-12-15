@@ -688,8 +688,10 @@ function view(p, id){
   if((lean==="OVER"&&me.side==="under")||(lean==="UNDER"&&me.side==="over")) lean="";
   // Market consensus: 2+ other books agree (within half a point) and this book is clearly off
   let consensus=null;
-  if(lean&&others.length>=2){ const lo=Math.min(...others), hi=Math.max(...others);
-    if(hi-lo<=0.5&&Math.abs(diff)>=Math.max(0.75,avg*0.04)) consensus={n:others.length, at:+avg.toFixed(1)}; }
+  // Green dot: 2+ other books all sit clearly on the same side of this book's line
+  if(lean&&others.length>=2){ const d=others.map(x=>x-me.eff), minD=Math.min(...d.map(Math.abs));
+    const sameSide=d.every(x=>x>0)||d.every(x=>x<0);
+    if(sameSide&&minD>=Math.max(0.5,avg*0.025)&&Math.abs(diff)>=Math.max(0.75,avg*0.04)) consensus={n:others.length, at:+avg.toFixed(1)}; }
   return { p, me, avg, n:others.length, gap:Math.abs(diff), pct: avg? +(Math.abs(diff)/avg*100).toFixed(1):0, lean, consensus };
 }
 let VCACHE={}; // each book's rows, worked out once per data load
@@ -768,7 +770,7 @@ function render(){
       <div class="c">${arw}<span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span>${me.fair!=null?`<span class="sub2">line ${fmt(me.line)}</span>`:""}</div>
       <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg" ${state.vs==="one"?`style="background:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color};--glow:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color}"`:""}>${fmt(+v.avg.toFixed(1))}</span>${state.vs==="one"?"":`<span class="sub2">${v.n} book${v.n>1?"s":""}</span>`}`}</div>
       <div class="c colProp"><span class="gapn">${g||'<span class="dash">–</span>'}</span></div>
-      <div class="c">${v.lean?`<span class="lean ${v.lean==="OVER"?"o":"u"}">${v.consensus?`<i class="cdot" title="${v.consensus.n} books agree at ${fmt(v.consensus.at)}. ${B.label} is at ${fmt(me.fair??me.line)}."></i>`:""}${v.lean}</span>`:'<span class="dash">–</span>'}${v.lean?`<span class="sub2" style="position:static">${g}</span>`.replace('class="sub2"','class="sub2 mob"'):""}</div>
+      <div class="c">${v.lean?`<span class="lean ${v.lean==="OVER"?"o":"u"}">${v.consensus?`<i class="cdot" title="All ${v.consensus.n} other books are ${v.lean==="UNDER"?"lower":"higher"}"></i>`:""}${v.lean}</span>`:'<span class="dash">–</span>'}${v.lean?`<span class="sub2" style="position:static">${g}</span>`.replace('class="sub2"','class="sub2 mob"'):""}</div>
     </div>${state.open===p.id?`<div class="xp">${matchView(v)}</div>`:""}`; }).join("")+(r.length>shown.length?`<button class="more" id="more"><span class="spin"></span>Loading more… ${r.length-shown.length} left</button>`:"");
   state.shown=shown;
   // load the next 50 when you scroll near the bottom
@@ -797,7 +799,7 @@ function showTip(row){ showTipFor(state.shown[+row.dataset.i], row.querySelector
 function showTipFor(v, anchor){
   if(!v||v.p.n<2){ hideTip(); return; }
   const h=linesHTML(v), tip=$("#tip");
-  tip.innerHTML=`<div class="mv">${h.moved}</div><h4>Lines across books</h4>${h.rows}${v.consensus?`<div class="note"><i class="cdot"></i>${v.consensus.n} books agree at ${fmt(v.consensus.at)}</div>`:""}`;
+  tip.innerHTML=`<div class="mv">${h.moved}</div><h4>Lines across books</h4>${h.rows}${v.consensus?`<div class="note"><i class="cdot"></i>All ${v.consensus.n} other books are ${v.lean==="UNDER"?"lower":"higher"}</div>`:""}`;
   tip.classList.add("on");
   const a=anchor.getBoundingClientRect(), w=tip.offsetWidth, hh=tip.offsetHeight;
   const x=a.left-w/2+a.width/2, y=Math.max(8,a.top-hh-8); // always above the row
@@ -838,7 +840,7 @@ function matchView(v){
       <span class="mv2">${r?fmt(r.fair??r.line):"–"}</span>
       <span class="mv2 avgc">${qv.avg!=null?fmt(+qv.avg.toFixed(1)):"–"}</span>
       <span class="mv2">${gapTxt(qv)}</span>
-      <span class="mv2"><span class="lean ${qv.lean==="OVER"?"o":qv.lean==="UNDER"?"u":""}">${qv.lean||"–"}${qv.consensus?`<i class="cdot" title="${qv.consensus.n} books agree at ${fmt(qv.consensus.at)}"></i>`:""}</span></span></div>`; };
+      <span class="mv2"><span class="lean ${qv.lean==="OVER"?"o":qv.lean==="UNDER"?"u":""}">${qv.lean||"–"}${qv.consensus?`<i class="cdot" title="All ${qv.consensus.n} other books are ${qv.lean==="UNDER"?"lower":"higher"}"></i>`:""}</span></span></div>`; };
   const block=(title,list)=>list.length?`<div class="team"><h4>${esc(title)}</h4><div class="mrow mh"><span class="mn">Player</span><span class="mv2" title="${BOOKS[state.book].label}">${LOGO(state.book)}</span><span class="mv2">Avg</span><span class="mv2">Gap${state.mode==="pct"?" %":""}</span><span class="mv2">Lean</span></div>${list.map(line).join("")}</div>`:"";
   const sortL=l=>l.sort((a,b)=>(b.gap||0)-(a.gap||0));
   return `<div class="teams">${block(me.team||"His team",sortL(sides.a))}${block(me.opp||"Opponent",sortL(sides.b))}</div>${block("Same match, team unknown",sortL(sides.x))}`;
