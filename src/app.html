@@ -19,7 +19,7 @@ LAYOUT  header, one filter row, the board; tap a row for lines across books
 */
 :root{color-scheme:dark;
   --bg:#111827;--card:#0b1121;--line:#212735;--hover:#111a2e;--text:#e5eeff;--muted:#8c95ad;
-  --pp:#8000ff;--ud:#f2b400;--sl:#14bfe0;--bt:#ff4d8d;--dk:#53d769;--tp:#ff8a00;--gp:#ff1f6a;
+  --pp:#8000ff;--ud:#f2b400;--sl:#14bfe0;--bt:#ff4d8d;--dk:#53d769;--tp:#ff8a00;--gp:#ff1f6a;--pl:#ffcf0d;
   --gap:#10b45a;--warn:#ff8d7a;--accent:#8000ff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -93,6 +93,20 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .more{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:14px;font-weight:600;color:var(--accent)}
 .foot{color:var(--muted);font-size:12px;margin-top:10px}
+/* book settings */
+.bkset{position:relative;display:inline-flex}
+.gear{border:0;background:none;color:var(--muted);padding:6px;border-radius:8px;display:grid;place-items:center;transition:color .14s,background .14s,transform .3s}
+.gear:hover{color:var(--text);background:#18203a;transform:rotate(30deg)}
+.gear[aria-expanded="true"]{color:var(--text);background:#18203a}
+.bkmenu{position:absolute;top:calc(100% + 8px);left:0;z-index:30;width:300px;background:#161c2c;border:1px solid #2a3350;border-radius:12px;padding:14px;box-shadow:0 18px 40px rgba(0,0,0,.5);font-size:14px;font-weight:500;letter-spacing:0}
+.bkmenu[hidden]{display:none}
+.bkmenu>b{display:block;font-size:16px;font-weight:700}
+.bkmenu>span{display:block;color:var(--muted);font-size:13px;margin:2px 0 10px}
+.bkrow{display:flex;align-items:center;gap:10px;padding:6px 6px;border-radius:8px;cursor:pointer}
+.bkrow:hover{background:#1d2438}
+.bkrow input{width:16px;height:16px;accent-color:#3b6cff;margin:0}
+.bkrow .bkn{flex:1;font-weight:600}
+.bkrow em{font-style:normal;color:var(--muted);font-size:12px}
 /* book picker */
 .bkbtn{position:relative;transition:transform .16s cubic-bezier(.2,.8,.2,1),background .16s,border-color .16s,box-shadow .16s}
 .bkbtn:not(.on):hover{transform:translateY(-2px) scale(1.07);background:#18203a;border-color:#3a4566;box-shadow:0 8px 20px rgba(0,0,0,.45)}
@@ -190,7 +204,7 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 <div class="wrap">
   <header>
     <div>
-      <h1>Esports Line Gap</h1>
+      <h1 style="display:flex;align-items:center;gap:10px">Esports Line Gap <span class="bkset"><button class="gear" id="booksBtn" aria-label="Choose which books to compare" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button><div class="bkmenu" id="booksMenu" hidden><b>Book settings</b><span>Choose which books to compare</span><div id="booksList"></div></div></span></h1>
       <div class="sub">Pick a book to see its lines against the average of every other book. Hover a row for all lines.</div>
     </div>
     <div class="hbtns">
@@ -226,7 +240,6 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
   <div class="filters">
     <select id="games" aria-label="Game"></select>
     <input id="q" type="search" placeholder="Search player or team" aria-label="Search">
-    <label>Min gap <input id="min" type="number" min="0" step="0.5" value="0"></label>
     <div class="seg" id="minBooks" title="How many books have this line"><button data-v="1">All</button><button data-v="2">2+ books</button><button data-v="3">3+</button><button data-v="4">4+</button></div>
   </div>
 
@@ -252,7 +265,7 @@ const store = {
   get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } },
   set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
 };
-const state = { udSport:"", mode:"num", game:"ALL", q:"", min:0, mviews:{}, minBooks:+(localStorage.getItem("eslg:minBooks")||2), book:localStorage.getItem("eslg:book")||"pp", limit:50,
+const state = { udSport:"", mode:"num", game:"ALL", q:"", min:0, mviews:{}, off:new Set(JSON.parse(localStorage.getItem("eslg:off")||"[]")), minBooks:+(localStorage.getItem("eslg:minBooks")||2), book:localStorage.getItem("eslg:book")||"pp", limit:50,
   books:{}, at:{}, errors:{}, props:[], loading:false, addon:null };
 
 /*PARSERS*/
@@ -264,6 +277,7 @@ const BOOKS = {
   sl:{ label:"Sleeper",    short:"S", color:"var(--sl)" },
   bt:{ label:"Betr",       short:"B", color:"var(--bt)" },
   gp:{ label:"GetPicks",   short:"G", color:"var(--gp)" },
+  pl:{ label:"ParlayPlay", short:"PL", color:"var(--pl)" },
   dk:{ label:"Pick6",      short:"D", color:"var(--dk)" },
   tp:{ label:"Thunderpick",short:"T", color:"var(--tp)" },
 };
@@ -316,7 +330,7 @@ function makeProp(b){
 }
 function compute(){
   const rows=[];
-  for(const id of BOOK_IDS) for(const r of state.books[id]||[]){ if(!r.name) continue; const p=prep(r,id); if(p) rows.push(p); }
+  for(const id of BOOK_IDS) if(!state.off.has(id)) for(const r of state.books[id]||[]){ if(!r.name) continue; const p=prep(r,id); if(p) rows.push(p); }
   state.props=group(rows); VCACHE={};
   trackOpens();
 }
@@ -472,12 +486,12 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const fmt=n=>(Math.round(n*100)/100).toString();
 const fmtTime=s=>{ if(!s) return ""; const d=new Date(s); return isNaN(d)?"":d.toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}); };
 const ago=t=>{ if(!t) return ""; const m=Math.round((Date.now()-t)/60000); return m<1?"just now":m<60?`${m}m ago`:`${Math.round(m/60)}h ago`; };
-const BOOK_SITE={pp:"prizepicks.com",ud:"underdogfantasy.com",sl:"sleeper.com",bt:"betr.app",dk:"pick6.draftkings.com",tp:"thunderpick.io",gp:"getpicks.app"};
+const BOOK_SITE={pp:"prizepicks.com",ud:"underdogfantasy.com",sl:"sleeper.com",bt:"betr.app",dk:"pick6.draftkings.com",tp:"thunderpick.io",gp:"getpicks.app",pl:"parlayplay.io"};
 // Each book's own site icon; falls back to the letter if it can't load
 const LOGO_BG={bt:"#000"}; // Betr's logo is a purple bolt on a clear background: show it on black, not pink
 const LOGO=id=>`<span class="logo" style="background:${LOGO_BG[id]||BOOKS[id].color}" title="${BOOKS[id].label}">${BOOK_SITE[id]?`<img src="https://www.google.com/s2/favicons?domain=${BOOK_SITE[id]}&sz=128" alt="" loading="lazy" onerror="this.remove()">`:""}<b>${BOOKS[id].short}</b></span>`;
 
-function activeBooks(){ return BOOK_IDS.filter(id=>(state.books[id]||[]).length); }
+function activeBooks(){ return BOOK_IDS.filter(id=>!state.off.has(id)&&(state.books[id]||[]).length); }
 function cols(){ return window.matchMedia("(max-width:700px)").matches
   ? `minmax(0,1.7fr) 56px 56px 58px`
   : `minmax(170px,2fr) minmax(140px,1.5fr) 100px 100px 70px 80px`; }
@@ -514,8 +528,8 @@ function render(){
     else if(state.addon==="failed") bn.push('PrizePicks: the add-on couldn\'t reach PrizePicks. Open app.prizepicks.com once in this browser, then tap Refresh.');
     else if(!state.addon) bn.push(`<span data-info></span>PrizePicks needs the free browser add-on to load automatically. <a href="${WBASE()}/linegap.user.js" target="_blank" rel="noopener">Install it</a> (needs Tampermonkey), then reload. Or paste it in Settings.`);
   }
-  if(WORKER_URL && state.addonChecked && !String(state.addonVersion||"").startsWith("2.2"))
-    bn.push(`Betr and Pick6 need the latest Line Gap add-on (2.2). <a href="${WBASE()}/linegap.user.js" target="_blank" rel="noopener">Install or update it here</a> (Tampermonkey), then reload this page.`);
+  if(WORKER_URL && state.addonChecked && !String(state.addonVersion||"").startsWith("2.3"))
+    bn.push(`Betr and ParlayPlay need the latest Line Gap add-on (2.3). <a href="${WBASE()}/linegap.user.js" target="_blank" rel="noopener">Install or update it here</a> (Tampermonkey), then reload this page.`);
   $("#banners").innerHTML=bn.map(t=>`<div class="banner${t.includes("data-info")?" info":""}">${t}</div>`).join("");
   const last=Math.max(0,...Object.values(state.at).filter(Boolean));
   if(!busy) $("#updated").textContent = last?`Updated ${ago(last)}`:"";
@@ -551,10 +565,10 @@ function render(){
         <div class="c">${b(46,26)}</div><div class="c">${b(46,26)}</div><div class="c colProp">${b(30)}</div><div class="c">${b(48)}</div></div>`).join("");
       return;
     }
-    $("#list").innerHTML=`<div class="empty"><b>No edges right now</b><span>Lines move all day. Tap Refresh, or switch to “All” books or a lower min gap.</span></div>`;
+    $("#list").innerHTML=`<div class="empty"><b>No edges right now</b><span>Lines move all day. Tap Refresh, or switch to “All” books.</span></div>`;
     return;
   }
-  const shown=r.slice(0,state.limit), dark=state.book==="ud"?"#1c1400":"#fff";
+  const shown=r.slice(0,state.limit), dark=state.book==="ud"||state.book==="pl"?"#1c1400":"#fff";
   $("#list").innerHTML=shown.map((v,i)=>{ const p=v.p, me=v.me;
     const arw=me.side==="over"?`<i class="arw" title="Only the over">▲</i>`:me.side==="under"?`<i class="arw" title="Only the under">▼</i>`:"";
     const g=v.avg==null?"":state.mode==="num"?fmt(v.gap):v.pct+"%";
@@ -650,7 +664,17 @@ $("#bookStatus").addEventListener("click",async e=>{ const b=e.target.closest("[
   try{ await navigator.clipboard.writeText(state.capture[b].sample); e.target.textContent="Copied"; }catch{ e.target.textContent="Couldn't copy"; } });
 $("#games").addEventListener("change",e=>{ state.game=e.target.value; state.limit=50; render(); });
 let qt; $("#q").addEventListener("input",e=>{ clearTimeout(qt); qt=setTimeout(()=>{ state.q=e.target.value.trim(); state.limit=50; render(); },150); });
-$("#min").addEventListener("input",e=>{ state.min=parseFloat(e.target.value)||0; render(); });
+// Book settings: turn books on/off for the board and the average
+function renderBooksMenu(){
+  $("#booksList").innerHTML=BOOK_IDS.map(id=>{ const n=(state.books[id]||[]).length;
+    return `<label class="bkrow"><input type="checkbox" data-book="${id}" ${state.off.has(id)?"":"checked"}>${LOGO(id)}<span class="bkn">${BOOKS[id].label}</span><em>${n?n+" lines":"no lines"}</em></label>`; }).join("");
+}
+$("#booksBtn").addEventListener("click",e=>{ e.stopPropagation(); const m=$("#booksMenu"); m.hidden=!m.hidden; $("#booksBtn").setAttribute("aria-expanded",!m.hidden); if(!m.hidden) renderBooksMenu(); });
+$("#booksMenu").addEventListener("click",e=>e.stopPropagation());
+document.addEventListener("click",()=>{ $("#booksMenu").hidden=true; $("#booksBtn").setAttribute("aria-expanded","false"); });
+$("#booksList").addEventListener("change",e=>{ const id=e.target.dataset.book; if(!id) return;
+  if(e.target.checked) state.off.delete(id); else state.off.add(id);
+  store.set("eslg:off",[...state.off]); compute(); render(); renderBooksMenu(); });
 $("#minBooks").addEventListener("click",e=>{ const v=e.target.closest("button")?.dataset.v; if(v){ state.minBooks=+v; localStorage.setItem("eslg:minBooks",v); state.limit=50; render(); } });
 $("#picker").addEventListener("click",e=>{ const b=e.target.closest("[data-b]")?.dataset.b; if(b){ state.book=b; localStorage.setItem("eslg:book",b); state.limit=50; render(); } });
 if(window.matchMedia("(hover:hover)").matches){

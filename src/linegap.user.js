@@ -1,11 +1,12 @@
 // ==UserScript==
 // @name         Line Gap - book loader
 // @namespace    linegap
-// @version      2.2
+// @version      2.3
 // @description  Feeds Esports Line Gap: loads PrizePicks from your browser, and passes along the Betr and Pick6 lines your own open tabs already show you.
 // @match        https://bitter-firefly-1a33.luke-blasig.workers.dev/*
 // @match        https://apps.betr.app/*
 // @match        https://pick6.draftkings.com/*
+// @match        https://parlayplay.io/*
 // @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -65,6 +66,66 @@
     }
     setInterval(save, 3000);
     setInterval(nextChip, 5000);
+    return;
+  }
+
+  /* ---------- On a ParlayPlay tab: read the line cards shown on the page ---------- */
+  if (host === "parlayplay.io") {
+    const ESPORTS = /^(csgo|cs2|cs|lol|league|valorant|val|dota ?2?|cod|call of duty|r6|rainbow ?6|halo|rocket league|apex)$/i;
+    const startOf = (txt) => { // "11:00AM", "Wed 8AM", "Wed 4PM"
+      const m = String(txt || "").match(/(?:(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\s+)?(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/i); if (!m) return null;
+      const now = new Date(), d = new Date(now);
+      d.setHours((+m[2] % 12) + (/pm/i.test(m[4]) ? 12 : 0), +(m[3] || 0), 0, 0);
+      if (m[1]) d.setDate(d.getDate() + ((["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(m[1].slice(0, 3)) - now.getDay() + 7) % 7));
+      return d.toISOString();
+    };
+    function sportNow() { const b = [...document.querySelectorAll("button,[role=button],a")].find((x) => ESPORTS.test((x.innerText || "").trim()) && /active|selected|bg-black|dark/i.test(x.className + " " + (x.getAttribute("aria-pressed") || "") + " " + (x.getAttribute("aria-selected") || ""))); return b ? b.innerText.trim() : null; }
+    function readCards() {
+      // game chips at the top: "BBL / WROTBERR / 11:00AM"
+      const times = {};
+      for (const el of document.querySelectorAll("div,button,a")) { const L = (el.innerText || "").split("\n").map((s) => s.trim()).filter(Boolean);
+        if (L.length === 3 && /(AM|PM)$/i.test(L[2]) && L[0].length < 20 && L[1].length < 20) times[(L[0] + "@" + L[1]).toLowerCase()] = startOf(L[2]); }
+      const lm = [...document.querySelectorAll("div")].filter((d) => { const t = (d.innerText || "").trim(); return t.length < 60 && /^Less\b/.test(t) && /More/.test(t); });
+      const leaf = lm.filter((d) => !lm.some((o) => o !== d && d.contains(o)));
+      const out = [];
+      for (const d of leaf) {
+        let c = d; for (let i = 0; i < 6 && c.parentElement; i++) { c = c.parentElement; if (c.innerText.split("\n").filter((s) => s.trim()).length >= 7) break; }
+        const L = c.innerText.split("\n").map((s) => s.trim()).filter(Boolean);
+        const li = L.findIndex((s) => /^\d+(\.\d+)?$/.test(s)); if (li < 1) continue;
+        const name = L[li - 1], line = parseFloat(L[li]), stat = L[li + 1] || "", match = L[li + 2] || "";
+        if (!/kill|headshot|assist|death|map/i.test(stat)) continue; // esports props only
+        const lessI = L.indexOf("Less"), moreI = L.indexOf("More");
+        const mult = (i) => (i >= 0 ? parseFloat(L[i + 1]) : NaN);
+        // ParlayPlay doesn't say which maps: one-map lines are small, two-map lines are big
+        const two = /headshot/i.test(stat) ? line >= 10 : line >= 20;
+        const [a, b] = match.split("@");
+        out.push({ name, line, stat: (two ? "Maps 1+2 " : "Map 1 ") + stat, leagueRaw: "CS2",
+          team: "", opp: "", match: a && b ? `${a} vs ${b}` : match, start: times[match.toLowerCase()] || null,
+          side: lessI >= 0 && moreI >= 0 ? "both" : moreI >= 0 ? "over" : "under",
+          overMult: Number.isFinite(mult(moreI)) ? mult(moreI) : null, underMult: Number.isFinite(mult(lessI)) ? mult(lessI) : null });
+      }
+      return out;
+    }
+    function save() {
+      const rows = readCards(); if (!rows.length) return;
+      const cap = GM_getValue("cap:pl") || {}, map = cap.map || {}, now = Date.now();
+      for (const r of rows) map[`${r.name}|${r.stat}|${r.match}`] = { ...r, seen: now };
+      for (const [k, r] of Object.entries(map)) if (now - r.seen > 8 * 3600e3 || (r.start && Date.parse(r.start) < now - 2 * 3600e3)) delete map[k];
+      GM_setValue("cap:pl", { at: now, map });
+    }
+    // In the background: open the esports board if needed, then flip through its prop tabs (Kills, Headshots)
+    let step = 0;
+    function cycle() {
+      if (!document.hidden) return;
+      const btns = [...document.querySelectorAll("button,[role=button],a")];
+      const sports = btns.filter((x) => ESPORTS.test((x.innerText || "").trim()));
+      const props = btns.filter((x) => /^(Kills|Headshots|Assists|Deaths)$/i.test((x.innerText || "").trim()));
+      if (!props.length && sports.length) { sports[0].click(); return; }
+      if (props.length) { step = (step + 1) % props.length; props[step].click(); }
+      if (sports.length > 1 && step === 0) { const i = (sports.findIndex((s) => s.innerText.trim() === sportNow()) + 1) % sports.length; sports[i].click(); }
+    }
+    setInterval(save, 3000);
+    setInterval(cycle, 5000);
     return;
   }
 
@@ -149,10 +210,11 @@
     send(text ? { type: "linegap-pp", text } : { type: "linegap-pp-status", status: "failed" });
     busy = false;
   }
-  function all() { loadPP(); sendBook("bt"); sendBook("dk"); }
+  function all() { loadPP(); sendBook("bt"); sendBook("dk"); sendBook("pl"); }
   window.addEventListener("message", (e) => { if (e.source === window && e.data && e.data.type === "linegap-need-pp") all(); });
   GM_addValueChangeListener("cap:bt", () => sendBook("bt"));
   GM_addValueChangeListener("cap:dk", () => sendBook("dk"));
-  const start = () => { send({ type: "linegap-pp-status", status: "installed" }); send({ type: "linegap-addon", version: "2.2" }); all(); };
+  GM_addValueChangeListener("cap:pl", () => sendBook("pl"));
+  const start = () => { send({ type: "linegap-pp-status", status: "installed" }); send({ type: "linegap-addon", version: "2.3" }); all(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
