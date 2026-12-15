@@ -34,6 +34,15 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .hbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 .btn{height:38px;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:0 14px;font-weight:600;font-size:14px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn,.seg button,#games,.filters input{transition:transform .14s cubic-bezier(.2,.8,.2,1),background .14s,border-color .14s,color .14s,box-shadow .14s}
+.btn:hover{transform:translateY(-1px);border-color:#3a4566;background:#18203a}
+.btn.primary:hover{background:#8d1aff;border-color:#8d1aff;box-shadow:0 6px 18px rgba(128,0,255,.45)}
+.btn:active,.seg button:active{transform:scale(.96)}
+.seg button:hover{color:var(--text);background:#18203a}
+.seg button[aria-pressed="true"]:hover{background:var(--accent)}
+.seg button[aria-pressed="true"]{box-shadow:0 0 16px rgba(128,0,255,.45);position:relative;z-index:1}
+#games:hover,.filters input:hover{border-color:#3a4566;background:#141b2e}
+#games:focus,.filters input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(128,0,255,.25);outline:none}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .seg button{border:0;background:var(--card);height:36px;min-width:40px;padding:0 12px;font-weight:700;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
@@ -81,6 +90,13 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .more{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:14px;font-weight:600;color:var(--accent)}
 .foot{color:var(--muted);font-size:12px;margin-top:10px}
 /* book picker */
+.bkbtn{position:relative;transition:transform .16s cubic-bezier(.2,.8,.2,1),background .16s,border-color .16s,box-shadow .16s}
+.bkbtn:not(.on):hover{transform:translateY(-2px) scale(1.07);background:#18203a;border-color:#3a4566;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.bkbtn:active{transform:scale(.96)}
+.bkbtn.on:hover{box-shadow:0 0 0 1px var(--c),0 0 22px color-mix(in srgb,var(--c) 35%,transparent)}
+.bkbtn .bdg{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#22c55e;color:#04140a;font-size:10.5px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}
+.bkbtn[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translate(-50%,-4px);white-space:nowrap;background:#1a2236;border:1px solid #2c3652;color:var(--text);font-size:12px;font-weight:600;padding:4px 9px;border-radius:7px;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5}
+.bkbtn[data-tip]:hover::after{opacity:1;transform:translate(-50%,0)}
 .picker{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .bkbtn{height:64px;width:64px;border:1px solid var(--line);background:var(--card);border-radius:12px;display:grid;place-items:center;padding:0}
 .bkbtn .logo{width:34px;height:34px;font-size:16px}
@@ -160,7 +176,7 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
   .pill{min-width:0;padding:0 6px;font-size:13px}
 }
 @media(min-width:701px){.who .prop{display:none}.sub2.mob{display:none}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bkbtn:hover,.btn:hover{transform:none!important}}
 </style>
 </head>
 <body>
@@ -655,7 +671,8 @@ function render(){
   if(books.length&&!books.includes(state.book)) state.book=books[0];
   $("#picker").innerHTML=books.map(id=>{
     const B=BOOKS[id];
-    if(id!==state.book) return `<button class="bkbtn" data-b="${id}" title="${B.label}" aria-label="${B.label}" style="--c:${B.color}">${LOGO(id)}</button>`;
+    if(id!==state.book){ const e=bookRows(id).filter(v=>v.p.n>=2&&v.lean).length;
+      return `<button class="bkbtn" data-b="${id}" data-tip="${B.label} · ${e} with an edge" aria-label="${B.label}, ${e} with an edge" style="--c:${B.color}">${LOGO(id)}${e?`<span class="bdg">${e>99?"99+":e}</span>`:""}</button>`; }
     const all=bookRows(id), edge=all.filter(v=>v.p.n>=2&&v.lean).length;
     return `<button class="bkbtn on" data-b="${id}" aria-pressed="true" style="--c:${B.color}">${LOGO(id)}<span class="nm">${B.label}<small>${all.length} lines</small></span><span class="ct">${edge}<small>WITH AN EDGE</small></span></button>`;
   }).join("");
