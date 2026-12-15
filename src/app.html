@@ -60,7 +60,9 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .who b{font-size:15px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who span{color:var(--muted);font-size:12px}
 .who .mt2{color:var(--text)}
-.who .tag,.tag{display:inline-block;font-size:12.5px;font-weight:500;line-height:1.5;color:#2b62f0;background:#0f1d45;border-radius:999px;padding:1px 11px;margin-left:10px;vertical-align:1px}
+.who .tag,.tag{display:inline-block;font-size:12.5px;font-weight:500;line-height:1.5;color:#2a4fc9;background:#0f1d45;border-radius:999px;padding:1px 11px;margin-left:10px;vertical-align:1px;transition:background .18s,color .18s,box-shadow .18s}
+.row:hover .tag,.row[aria-expanded="true"] .tag{background:#1f3d9c;color:#dbe6ff;box-shadow:0 0 12px rgba(59,110,255,.35)}
+.body .row{transition:background .15s}
 .prop{font-size:13.5px;font-weight:600}
 .c{display:flex;flex-direction:column;align-items:center;position:relative}
 .pill{min-width:44px;height:28px;padding:0 9px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
