@@ -329,7 +329,7 @@ const store = {
   get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } },
   set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
 };
-const state = { udSport:"", mode:"num", game:"ALL", q:"", min:0, mviews:{}, minBooks:+(localStorage.getItem("eslg:minBooks")||2), book:localStorage.getItem("eslg:book")||"pp", limit:200,
+const state = { udSport:"", mode:"num", game:"ALL", q:"", min:0, mviews:{}, minBooks:+(localStorage.getItem("eslg:minBooks")||2), book:localStorage.getItem("eslg:book")||"pp", limit:50,
   books:{}, at:{}, errors:{}, props:[], loading:false, addon:null };
 
 function findArr(j,key){
@@ -682,7 +682,10 @@ function render(){
       <div class="c">${v.lean?`<span class="lean ${v.lean==="OVER"?"o":"u"}">${v.consensus?`<i class="cdot" title="${v.consensus.n} books agree at ${fmt(v.consensus.at)}. ${B.label} is at ${fmt(me.fair??me.line)}."></i>`:""}${v.lean}</span>`:'<span class="dash">–</span>'}${v.lean?`<span class="sub2" style="position:static">${g}</span>`.replace('class="sub2"','class="sub2 mob"'):""}</div>
     </div>${state.open===p.id?`<div class="xp">${matchView(v)}</div>`:""}`; }).join("")+(r.length>shown.length?`<button class="more" id="more">Show more (${r.length-shown.length} left)</button>`:"");
   state.shown=shown;
+  // load the next 50 when you scroll near the bottom
+  const more=$("#more"); if(more){ moreObs.disconnect(); moreObs.observe(more); }
 }
+const moreObs=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ moreObs.disconnect(); state.limit+=50; render(); } },{rootMargin:"600px"});
 const copyBtn=n=>`<button class="cp" data-copy-name="${esc(n)}" title="Copy name" aria-label="Copy ${esc(n)}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>`;
 function linesHTML(v){
   const p=v.p, id=state.book, list=Object.entries(p.books).sort((a,b)=>(b[0]===id)-(a[0]===id)||a[1].eff-b[1].eff);
@@ -759,11 +762,11 @@ $("#refresh").addEventListener("click",()=>{ askAddon(); WORKER_URL?load(true):$
 $("#settingsBtn").addEventListener("click",()=>{ $("#settings").hidden=!$("#settings").hidden; renderBookStatus(); });
 $("#bookStatus").addEventListener("click",async e=>{ const b=e.target.closest("[data-copy]")?.dataset.copy; if(!b) return;
   try{ await navigator.clipboard.writeText(state.capture[b].sample); e.target.textContent="Copied"; }catch{ e.target.textContent="Couldn't copy"; } });
-$("#games").addEventListener("change",e=>{ state.game=e.target.value; state.limit=200; render(); });
-let qt; $("#q").addEventListener("input",e=>{ clearTimeout(qt); qt=setTimeout(()=>{ state.q=e.target.value.trim(); state.limit=200; render(); },150); });
+$("#games").addEventListener("change",e=>{ state.game=e.target.value; state.limit=50; render(); });
+let qt; $("#q").addEventListener("input",e=>{ clearTimeout(qt); qt=setTimeout(()=>{ state.q=e.target.value.trim(); state.limit=50; render(); },150); });
 $("#min").addEventListener("input",e=>{ state.min=parseFloat(e.target.value)||0; render(); });
-$("#minBooks").addEventListener("click",e=>{ const v=e.target.closest("button")?.dataset.v; if(v){ state.minBooks=+v; localStorage.setItem("eslg:minBooks",v); state.limit=200; render(); } });
-$("#picker").addEventListener("click",e=>{ const b=e.target.closest("[data-b]")?.dataset.b; if(b){ state.book=b; localStorage.setItem("eslg:book",b); state.limit=200; render(); } });
+$("#minBooks").addEventListener("click",e=>{ const v=e.target.closest("button")?.dataset.v; if(v){ state.minBooks=+v; localStorage.setItem("eslg:minBooks",v); state.limit=50; render(); } });
+$("#picker").addEventListener("click",e=>{ const b=e.target.closest("[data-b]")?.dataset.b; if(b){ state.book=b; localStorage.setItem("eslg:book",b); state.limit=50; render(); } });
 if(window.matchMedia("(hover:hover)").matches){
   let lastTip=null;
   $("#list").addEventListener("mouseover",e=>{
@@ -780,7 +783,7 @@ $("#paste").addEventListener("input",e=>{ const t=e.target.value.trim(); if(t&&i
 $("#aliasSave").addEventListener("click",()=>{ const t=$("#aliasBox").value; ALIAS=parseAliases(t); store.set("lg:aliases",t); compute(); render(); $("#aliasMsg").textContent="Saved."; });
 $("#list").addEventListener("click",async e=>{ const cp=e.target.closest("[data-copy-name]");
   if(cp){ e.stopPropagation(); try{ await navigator.clipboard.writeText(cp.dataset.copyName); cp.classList.add("ok"); cp.title="Copied"; setTimeout(()=>{ cp.classList.remove("ok"); cp.title="Copy name"; },1200); }catch{} return; }
-  if(e.target.id==="more"){ state.limit+=200; render(); return; } const row=e.target.closest(".row[data-i]"); if(!row) return;
+  if(e.target.id==="more"){ state.limit+=50; render(); return; } const row=e.target.closest(".row[data-i]"); if(!row) return;
   const id=state.shown[+row.dataset.i].p.id; state.open=state.open===id?null:id; hideTip(); render(); });
 $("#list").addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.matches(".row[data-i]")){ e.preventDefault(); e.target.click(); } });
 $("#pop").addEventListener("click",e=>{ if(e.target.id==="pop"||e.target.id==="closeSheet") $("#pop").classList.remove("on"); });
