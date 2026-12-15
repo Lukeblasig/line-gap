@@ -737,7 +737,7 @@ function linesHTML(v){
   return { moved, rows: list.map(([b,r])=>`<div class="bk ${b===id?"you":""} ${bestV!=null&&r.eff===bestV?"best":""}">${LOGO(b)}<span class="n">${BOOKS[b].label}${b===id?" (you)":""}${r.side!=="both"?` <small style="color:var(--muted)">(${r.side} only)</small>`:""}</span><span class="v">${fmt(r.fair??r.line)}${r.fair!=null?`<small>line ${fmt(r.line)}</small>`:""}</span></div>`).join(""),
     note:"" };
 }
-function showTip(row){ showTipFor(state.shown[+row.dataset.i], row.querySelectorAll(".c")[1]); }
+function showTip(row){ showTipFor(state.shown[+row.dataset.i], row.querySelector(".c .pill")||row.querySelectorAll(".c")[0]); } // line up with the book's own line
 function showTipFor(v, anchor){
   if(!v||v.p.n<2){ hideTip(); return; }
   const h=linesHTML(v), tip=$("#tip");
@@ -814,7 +814,7 @@ if(window.matchMedia("(hover:hover)").matches){
     const m=e.target.closest(".mrow[data-pid]"), row=m?null:e.target.closest(".row[data-i]"), el=m||row;
     if(!el){ if(e.target.closest(".xp")){ hideTip(); lastTip=null; } return; }
     if(el===lastTip) return; lastTip=el;
-    if(m) showTipFor(state.mviews[m.dataset.pid], m.querySelector(".avgc")); else showTip(row);
+    if(m) showTipFor(state.mviews[m.dataset.pid], m.querySelector(".mv2")); else showTip(row);
   });
   $("#list").addEventListener("mouseleave",()=>{ lastTip=null; });
   $("#list").addEventListener("mouseleave",hideTip);
