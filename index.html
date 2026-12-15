@@ -60,6 +60,7 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .body .row:hover{background:var(--hover)}
 .who b{font-size:15px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who span{color:var(--muted);font-size:12px}
+.who .mt2{color:var(--text)}
 .tag{display:inline-block;font-size:10.5px;font-weight:700;color:#9fb2ff;background:#1b2550;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px}
 .prop{font-size:13.5px;font-weight:600}
 .c{display:flex;flex-direction:column;align-items:center;position:relative}
@@ -676,7 +677,7 @@ function render(){
     const arw=me.side==="over"?`<i class="arw" title="Only the over">▲</i>`:me.side==="under"?`<i class="arw" title="Only the under">▼</i>`:"";
     const g=v.avg==null?"":state.mode==="num"?fmt(v.gap):v.pct+"%";
     return `<div class="row" style="grid-template-columns:${gt}" data-i="${i}" tabindex="0" role="button" aria-expanded="${state.open===p.id}">
-      <div class="who"><b>${esc(p.player)}<span class="tag">${esc(GAME_NAMES[p.league]||p.league)}</span>${copyBtn(p.player)}</b><span>${esc(p.match)}${p.match&&p.start?" · ":""}${fmtTime(p.start)}</span><span class="prop">${esc(p.stat)}</span></div>
+      <div class="who"><b>${esc(p.player)}<span class="tag">${esc(GAME_NAMES[p.league]||p.league)}</span>${copyBtn(p.player)}</b><span class="mt2">${esc(matchName(p.match))}${p.match&&p.start?" · ":""}${fmtTime(p.start)}</span><span class="prop">${esc(p.stat)}</span></div>
       <div class="prop colProp">${esc(p.stat)}</div>
       <div class="c">${arw}<span class="pill" style="background:${B.color};color:${dark}">${fmt(me.fair??me.line)}</span>${me.fair!=null?`<span class="sub2">line ${fmt(me.line)}</span>`:""}</div>
       <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg">${fmt(+v.avg.toFixed(1))}</span><span class="sub2">${p.n-1} book${p.n>2?"s":""}</span>`}</div>
@@ -688,6 +689,7 @@ function render(){
   const more=$("#more"); if(more){ moreObs.disconnect(); moreObs.observe(more); }
 }
 const moreObs=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ moreObs.disconnect(); setTimeout(()=>{ state.limit+=50; render(); },250); } },{rootMargin:"150px"});
+const matchName=m=>String(m||"").replace(/\s+maps?\s*\d+(\s*[-+]\s*\d+)?\b/ig,"").trim(); // the prop column already says which maps
 const copyBtn=n=>`<button class="cp" data-copy-name="${esc(n)}" title="Copy name" aria-label="Copy ${esc(n)}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>`;
 function linesHTML(v){
   const p=v.p, id=state.book, list=Object.entries(p.books).sort((a,b)=>(b[0]===id)-(a[0]===id)||a[1].eff-b[1].eff);
