@@ -623,7 +623,7 @@ function view(p, id){
 }
 function bookRows(id){ return state.props.map(p=>view(p,id)).filter(Boolean); }
 function rows(){
-  let r=bookRows(state.book).filter(v=>v.p.n>=state.minBooks);
+  let r=bookRows(state.book).filter(v=>v.lean&&v.p.n>=state.minBooks);
   if(state.game!=="ALL") r=r.filter(v=>v.p.league===state.game);
   if(state.q){ const q=state.q.toLowerCase(); r=r.filter(v=>(v.p.player||"").toLowerCase().includes(q)||(v.p.match||"").toLowerCase().includes(q)); }
   if(state.min>0) r=r.filter(v=>(state.mode==="num"?v.gap:v.pct)>=state.min);
@@ -655,7 +655,7 @@ function render(){
     return `<button class="bkbtn on" data-b="${id}" aria-pressed="true" style="--c:${B.color}">${LOGO(id)}<span class="nm">${B.label}<small>${all.length} lines</small></span><span class="ct">${edge}<small>WITH AN EDGE</small></span></button>`;
   }).join("");
   // game chips
-  const counts={}; for(const v of bookRows(state.book)) if(v.p.n>=state.minBooks) counts[v.p.league]=(counts[v.p.league]||0)+1;
+  const counts={}; for(const v of bookRows(state.book)) if(v.lean&&v.p.n>=state.minBooks) counts[v.p.league]=(counts[v.p.league]||0)+1;
   const games=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
   if(state.game!=="ALL"&&!games.includes(state.game)) state.game="ALL";
   const total=Object.values(counts).reduce((a,b)=>a+b,0);
@@ -668,7 +668,7 @@ function render(){
   $("#head").innerHTML=`<div>Player</div><div class="colProp">Prop</div><div class="c">${B.label}</div><div class="c">Avg</div><div class="c colProp">Gap ${state.mode==="pct"?"%":""}</div><div class="c">Lean</div>`;
   const r=rows();
   if(!r.length){
-    $("#list").innerHTML=`<div class="empty">${state.loading?'<span class="spin"></span>Loading lines… this can take up to 30 seconds.':!books.length?"Waiting on lines.":"Nothing matches. Try “All” books or lower the min gap."}</div>`;
+    $("#list").innerHTML=`<div class="empty">${state.loading?'<span class="spin"></span>Loading lines… this can take up to 30 seconds.':!books.length?"Waiting on lines.":"No edges right now. Try “All” books or lower the min gap."}</div>`;
     return;
   }
   const shown=r.slice(0,state.limit), dark=state.book==="ud"?"#1c1400":"#fff";
@@ -682,12 +682,12 @@ function render(){
       <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg">${fmt(+v.avg.toFixed(1))}</span><span class="sub2">${p.n-1} book${p.n>2?"s":""}</span>`}</div>
       <div class="c colProp"><span class="gapn">${g||'<span class="dash">–</span>'}</span></div>
       <div class="c">${v.lean?`<span class="lean ${v.lean==="OVER"?"o":"u"}">${v.consensus?`<i class="cdot" title="${v.consensus.n} books agree at ${fmt(v.consensus.at)}. ${B.label} is at ${fmt(me.fair??me.line)}."></i>`:""}${v.lean}</span>`:'<span class="dash">–</span>'}${v.lean?`<span class="sub2" style="position:static">${g}</span>`.replace('class="sub2"','class="sub2 mob"'):""}</div>
-    </div>${state.open===p.id?`<div class="xp">${matchView(v)}</div>`:""}`; }).join("")+(r.length>shown.length?`<button class="more" id="more">Show more (${r.length-shown.length} left)</button>`:"");
+    </div>${state.open===p.id?`<div class="xp">${matchView(v)}</div>`:""}`; }).join("")+(r.length>shown.length?`<button class="more" id="more"><span class="spin"></span>Loading more… ${r.length-shown.length} left</button>`:"");
   state.shown=shown;
   // load the next 50 when you scroll near the bottom
   const more=$("#more"); if(more){ moreObs.disconnect(); moreObs.observe(more); }
 }
-const moreObs=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ moreObs.disconnect(); state.limit+=50; render(); } },{rootMargin:"600px"});
+const moreObs=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ moreObs.disconnect(); setTimeout(()=>{ state.limit+=50; render(); },250); } },{rootMargin:"150px"});
 const copyBtn=n=>`<button class="cp" data-copy-name="${esc(n)}" title="Copy name" aria-label="Copy ${esc(n)}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>`;
 function linesHTML(v){
   const p=v.p, id=state.book, list=Object.entries(p.books).sort((a,b)=>(b[0]===id)-(a[0]===id)||a[1].eff-b[1].eff);
