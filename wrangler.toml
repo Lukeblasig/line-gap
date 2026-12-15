@@ -1,0 +1,9 @@
+# Cloudflare deploys this Worker automatically on every push to main.
+name = "bitter-firefly-1a33"
+main = "worker.js"
+compatibility_date = "2024-09-23"
+keep_vars = true
+
+[[kv_namespaces]]
+binding = "LINES"
+id = "a3006027181c457bba581673ca416042"

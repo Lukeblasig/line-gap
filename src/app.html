@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esports Line Gap</title>
+<!--FAVICON-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE   a sharp, quiet trading screen: numbers first, nothing decorative
+IDEA    a line board, one column per book, like a price ladder
+PICTURE the table itself; the green gap and the book pills carry it
+COLOUR  near-black ground, each book in its own brand-like colour, green for the gap
+TYPE    Inter, tabular numbers
+LAYOUT  header, one filter row, the board; tap a row for lines across books
+*/
+:root{color-scheme:dark;
+  --bg:#0b0e17;--card:#10141f;--line:#1f2536;--hover:#151a28;--text:#eef1f8;--muted:#8c95ad;
+  --pp:#8b2bff;--ud:#f2b400;--sl:#14bfe0;--bt:#ff4d8d;--dk:#53d769;--tp:#ff8a00;
+  --gap:#10b45a;--warn:#ff8d7a;--accent:#8b2bff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.hbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.btn{height:38px;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:0 14px;font-weight:600;font-size:14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--card);height:36px;min-width:40px;padding:0 12px;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.upd{color:var(--muted);font-size:12px;width:100%;text-align:right}
+.banner{border:1px solid #5a2a2a;background:#2a1517;color:#ffd0c8;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px}
+.banner.info{border-color:var(--line);background:var(--card);color:var(--muted)}
+.banner a{color:inherit;font-weight:700}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:32px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 12px;font-size:13px;font-weight:600;color:var(--muted)}
+.chip[aria-pressed="true"]{color:var(--text);border-color:var(--text)}
+.chip em{font-style:normal;color:var(--muted);font-weight:500;margin-left:4px}
+.filters input[type=search]{height:32px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 10px;font-size:13px;width:200px}
+.filters label{color:var(--muted);font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.filters input[type=number]{height:32px;width:58px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 8px;font-size:13px}
+.board{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.row{display:grid;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.head{font-size:12px;font-weight:700;color:var(--muted);padding-top:10px;padding-bottom:10px}
+.head .c{justify-content:center}
+.head button{border:0;background:none;color:inherit;font-weight:700;padding:4px}
+.body .row{cursor:pointer}
+.body .row:hover{background:var(--hover)}
+.who b{font-size:15px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who span{color:var(--muted);font-size:12px}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;color:#9fb2ff;background:#1b2550;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.prop{font-size:13.5px;font-weight:600}
+.c{display:flex;flex-direction:column;align-items:center;position:relative}
+.pill{min-width:44px;height:28px;padding:0 9px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.pill.gap{background:var(--gap);color:#02150a}
+.dash{color:#3a4258}
+.sub2{position:absolute;top:calc(100% + 3px);font-size:10.5px;color:var(--muted);white-space:nowrap;font-weight:600}
+.arw{position:absolute;bottom:calc(100% + 2px);font-size:9px;color:var(--muted);font-style:normal}
+.logo{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+.logo{position:relative;overflow:hidden;flex:none}
+.logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.logo img+b{visibility:hidden}
+.empty{padding:48px 16px;text-align:center;color:var(--muted)}
+.spin{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.more{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:14px;font-weight:600;color:var(--accent)}
+.foot{color:var(--muted);font-size:12px;margin-top:10px}
+/* book picker */
+.picker{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.bkbtn{height:64px;width:64px;border:1px solid var(--line);background:var(--card);border-radius:12px;display:grid;place-items:center;padding:0}
+.bkbtn .logo{width:34px;height:34px;font-size:16px}
+.bkbtn.on{width:auto;min-width:240px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left}
+.bkbtn .nm{font-weight:800;font-size:18px;line-height:1.1}
+.bkbtn .nm small{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:4px}
+.bkbtn .ct{margin-left:auto;text-align:right;font-size:20px;font-weight:800;color:var(--gap);line-height:1.1}
+.bkbtn .ct small{display:block;font-size:10px;letter-spacing:.5px;color:var(--muted);font-weight:700}
+.pill.avg{background:#3445c9;color:#fff}
+.lean{font-weight:800;font-size:13px;letter-spacing:.3px}
+.lean.o{color:#4ade80}.lean.u{color:#f87171}
+.gapn{font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+/* hover card */
+.tip{position:fixed;z-index:40;width:290px;background:#161a26;border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,.45);pointer-events:none;display:none}
+.tip.on{display:block}
+.tip .mv{font-size:13px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.tip h4{margin:0 0 6px;font-size:11px;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+.tip .bk{padding:4px 6px}
+.bk.you{background:#1d2233}
+.tip .note{font-size:12px;color:#4ade80;margin-top:8px}
+/* lines across books */
+.pop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.pop.on{display:flex}
+.sheet{width:340px;max-width:100%;background:#161a26;border:1px solid var(--line);border-radius:14px;padding:16px}
+.sheet h3{margin:0 0 2px;font-size:16px}
+.sheet .mv{color:var(--muted);font-size:13px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sheet h4{margin:0 0 8px;font-size:11px;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+.bk{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px}
+.bk .n{flex:1;font-weight:600}
+.bk .v{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.bk .v small{display:block;color:var(--muted);font-weight:500;font-size:11px}
+.bk.over .n,.bk.over .v{color:#4ade80}
+.bk.under .n,.bk.under .v{color:#4ade80}
+.bk.over,.bk.under{background:#12251a}
+.sheet .note{font-size:12px;color:#4ade80;margin-top:10px}
+.sheet .close{margin-top:12px;width:100%}
+/* settings */
+.panel{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.panel[hidden]{display:none}
+.panel h2{font-size:15px;margin:0 0 6px}
+.panel p{color:var(--muted);font-size:13px;margin:4px 0 8px}
+.panel textarea{width:100%;min-height:70px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px;font-size:13px}
+.panel .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.msg{color:var(--muted);font-size:13px}.msg.bad{color:var(--warn)}
+@media(max-width:700px){
+  .row{padding:12px}
+  .hbtns{justify-content:flex-start;margin-left:0}
+  .upd{text-align:left}
+  .who b{white-space:normal}
+  .tag{display:none}
+  .filters input[type=search]{order:5;flex-basis:100%}
+  .colProp{display:none}
+  .who .prop{display:block;margin-top:3px}
+  .pill{min-width:0;padding:0 6px;font-size:13px}
+}
+@media(min-width:701px){.who .prop{display:none}.sub2.mob{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Esports Line Gap</h1>
+      <div class="sub">Pick a book to see its lines against the average of every other book. Hover a row for all lines.</div>
+    </div>
+    <div class="hbtns">
+      <div class="seg" id="mode"><button data-v="num" aria-pressed="true" title="Gap in points">#</button><button data-v="pct" aria-pressed="false" title="Gap in percent">%</button></div>
+      <button class="btn primary" id="refresh">Refresh</button>
+      <button class="btn" id="settingsBtn">Settings</button>
+      <div class="upd" id="updated"></div>
+    </div>
+  </header>
+
+  <div id="banners"></div>
+
+  <section class="panel" id="settings" hidden>
+    <h2>Paste a feed</h2>
+    <p>Only needed if a book doesn't load on its own. Open the feed, copy everything, paste it here.</p>
+    <div class="acts">
+      <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://api.prizepicks.com/projections?per_page=10000&single_stat=true&game_mode=pickem">PrizePicks feed</a>
+      <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://api.underdogfantasy.com/v1/over_under_lines?sport_id=ESPORTS">Underdog feed</a>
+    </div>
+    <textarea id="paste" placeholder="Paste a feed here" aria-label="Paste feed JSON" style="margin-top:8px"></textarea>
+    <div class="acts"><span class="msg" id="pasteMsg"></span></div>
+    <h2 style="margin-top:16px">Betr and Pick6</h2>
+    <p>Keep a Betr tab open on an esports game (for example apps.betr.app/picks/home/CSGO), signed in as usual. One tab per game. While it sits in the background, the add-on flips through its prop tabs and reads every line. Pick6 works the same way in a pick6.draftkings.com tab. If lines look wrong, tap "Copy sample for Claude" and paste it in the chat.</p>
+    <div id="bookStatus"></div>
+    <h2 style="margin-top:16px">Merge fixes</h2>
+    <p>If the same player shows up twice, add a rule: <b>from =&gt; to</b>, one per line. Works on names or stats.</p>
+    <textarea id="aliasBox" spellcheck="false" placeholder="zywoo => zywo0"></textarea>
+    <div class="acts"><button class="btn" id="aliasSave">Save</button><span class="msg" id="aliasMsg"></span></div>
+  </section>
+
+  <div class="picker" id="picker"></div>
+
+  <div class="filters">
+    <div class="chips" id="games"></div>
+    <input id="q" type="search" placeholder="Search player or team" aria-label="Search">
+    <label>Min gap <input id="min" type="number" min="0" step="0.5" value="0"></label>
+    <div class="seg" id="minBooks" title="How many books have this line"><button data-v="1">All</button><button data-v="2">2+ books</button><button data-v="3">3+</button><button data-v="4">4+</button></div>
+  </div>
+
+  <div class="board">
+    <div class="row head" id="head"></div>
+    <div class="body" id="list"></div>
+  </div>
+  <div class="foot">Avg = the average line at every other book. Lines with odds are devigged first. ▲ = this book only offers the over.</div>
+</div>
+
+<div class="tip" id="tip"></div>
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-label="Lines across books"><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+/* Your Cloudflare Worker. The page loads Underdog and Sleeper from it, and PrizePicks
+   from your browser add-on. Leave blank for paste-only. */
+const WORKER_URL = "__WORKER__";
+
+/*SHARED*/
+
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
+};
+const state = { udSport:"", mode:"num", game:"ALL", q:"", min:0, minBooks:+(localStorage.getItem("eslg:minBooks")||2), book:localStorage.getItem("eslg:book")||"pp", limit:200,
+  books:{}, at:{}, errors:{}, props:[], loading:false, addon:null };
+
+/*PARSERS*/
+
+/* ---------- Books (add new ones here) ---------- */
+const BOOKS = {
+  pp:{ label:"PrizePicks", short:"P", color:"var(--pp)" },
+  ud:{ label:"Underdog",   short:"U", color:"var(--ud)" },
+  sl:{ label:"Sleeper",    short:"S", color:"var(--sl)" },
+  bt:{ label:"Betr",       short:"B", color:"var(--bt)" },
+  dk:{ label:"Pick6",      short:"D", color:"var(--dk)" },
+  tp:{ label:"Thunderpick",short:"T", color:"var(--tp)" },
+};
+const BOOK_IDS = Object.keys(BOOKS);
+const GAME_NAMES = { LOL:"LoL", CS2:"CS2", VAL:"Valorant", DOTA2:"Dota 2", COD:"CoD", R6:"R6", HALO:"Halo", RL:"Rocket League", APEX:"Apex", ESPORTS:"Esports" };
+
+/* ---------- Merge fixes ---------- */
+let ALIAS = {};
+function parseAliases(text){ const m={}; for(const line of (text||"").split("\n")){ const p=line.split("=>"); if(p.length===2){ const f=p[0].trim().toLowerCase(), t=p[1].trim().toLowerCase(); if(f&&t) m[f]=t; } } return m; }
+
+/* ---------- Matching ---------- */
+const hourISO = s => { const d=new Date(s); if(isNaN(d)) return null; d.setUTCMinutes(0,0,0); return d.toISOString(); };
+function prep(r, src){
+  const b = baseOf(r);
+  if(!b.esports || b.blocked) return null;
+  let name=ALIAS[b.name]||b.name, stat=ALIAS[b.stat]||b.stat;
+  let key=`${name}|${stat}`; key=ALIAS[key]||key;
+  if(/\bfantasy\b/.test(stat)) key+=`|${src}`; // each app scores fantasy differently
+  const fair = src==="pp" ? null : fairLine(r.line, r.stat, r.overMult, r.underMult, src!=="sl");
+  const side = src==="pp" ? "both" : r.side || ((r.overMult!=null&&r.underMult==null)?"over":(r.underMult!=null&&r.overMult==null)?"under":"both");
+  return { ...r, src, side, league:b.league, key, fair, eff: fair ?? r.line };
+}
+function group(rows){
+  const byKey=new Map();
+  for(const r of rows){ if(!byKey.has(r.key)) byKey.set(r.key,[]); byKey.get(r.key).push(r); }
+  const out=[];
+  for(const list of byKey.values()){
+    const clusters=[];
+    const timed=list.filter(r=>r.start&&!isNaN(Date.parse(r.start))).sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
+    for(const r of timed){ const t=Date.parse(r.start); let c=clusters.find(c=>c.t!=null&&Math.abs(c.t-t)<=36*3600e3&&!c.b[r.src]); if(!c){ c={t,b:{}}; clusters.push(c); } c.b[r.src]=r; }
+    for(const r of list.filter(r=>!timed.includes(r))){ let c=clusters.find(c=>!c.b[r.src]); if(!c){ c={t:null,b:{}}; clusters.push(c); } c.b[r.src]=r; }
+    for(const c of clusters) out.push(makeProp(c.b));
+  }
+  return out;
+}
+function makeProp(b){
+  const list=Object.values(b), main=b.pp||b.ud||list[0];
+  const start=list.find(r=>r.start)?.start||null;
+  const match=(b.pp&&b.pp.match)||list.find(r=>r.match)?.match||"";
+  let over=null, under=null;
+  for(const r of list){ if(r.side!=="under"&&(!over||r.eff<over.eff)) over=r; }
+  for(const r of list){ if(r.side!=="over"&&(!under||r.eff>under.eff)) under=r; }
+  if(over&&under&&under.eff<=over.eff){ over=null; under=null; }
+  const lo=Math.min(...list.map(r=>r.eff)), hi=Math.max(...list.map(r=>r.eff));
+  const gap=list.length>1&&over&&under ? +(under.eff-over.eff).toFixed(2) : (list.length>1? +(hi-lo).toFixed(2) : 0);
+  const mid=(lo+hi)/2;
+  return { id:`${main.key}|${hourISO(start)||"x"}`, key:main.key, player:main.name, league:main.league, stat:main.stat,
+    start, match, n:list.length, books:b, over:over?.src||null, under:under?.src||null,
+    gap, pct: mid? +(gap/mid*100).toFixed(1):0 };
+}
+function compute(){
+  const rows=[];
+  for(const id of BOOK_IDS) for(const r of state.books[id]||[]){ if(!r.name) continue; const p=prep(r,id); if(p) rows.push(p); }
+  state.props=group(rows);
+  trackOpens();
+}
+
+/* ---------- "Opened at" (first line seen in this browser) ---------- */
+const OPENS = store.get("eslg:opens")||{};
+function trackOpens(){
+  const now=Date.now(); let changed=false;
+  for(const p of state.props) for(const [id,r] of Object.entries(p.books)){
+    const k=`${p.id}|${id}`; if(OPENS[k]==null){ OPENS[k]={v:r.line,t:now}; changed=true; }
+  }
+  for(const k of Object.keys(OPENS)) if(now-OPENS[k].t>4*864e5){ delete OPENS[k]; changed=true; }
+  if(changed) store.set("eslg:opens",OPENS);
+}
+
+/* ---------- Loading ---------- */
+const WBASE=()=>WORKER_URL.replace(/\/$/,"");
+async function getJSON(url){
+  const r=await fetch(url,{cache:"no-store"}); const t=await r.text();
+  try{ return JSON.parse(t); }catch{ throw new Error(t.trim().startsWith("<")?`Cloudflare returned an error page (HTTP ${r.status})`:`bad reply (HTTP ${r.status})`); }
+}
+function apply(j){
+  for(const id of BOOK_IDS){ if(id==="pp"&&state.ppVia==="browser") continue; if(j[id]){ state.books[id]=j[id]; state.at[id]=j[id+"At"]; } }
+  state.errors=j.errors||{};
+  if(state.books.sl) applySlNames();
+  compute(); render();
+}
+let busy=false;
+async function load(fresh){
+  if(!WORKER_URL||busy) return;
+  busy=true; state.loading=true; state.fail=null; state.partFails=[]; render();
+  try{
+    const j=await getJSON(`${WBASE()}/lines`); if(j.error) throw new Error(j.error);
+    apply(j);
+    if(fresh&&Array.isArray(j.parts)){
+      const parts=[...j.parts]; let done=0;
+      const run=async()=>{ while(parts.length){ const p=parts.shift();
+        try{ const r=await getJSON(`${WBASE()}/pull?part=${encodeURIComponent(p)}`); if(r.error) state.partFails.push(p); }catch{ state.partFails.push(p); }
+        done++; $("#updated").textContent=`Updating ${done}/${j.parts.length}…`; } };
+      await Promise.all([run(),run(),run()]);
+      apply(await getJSON(`${WBASE()}/lines`));
+    }
+    resolveSleeperNames();
+  }catch(e){ state.fail=String(e.message||e); }
+  finally{ busy=false; state.loading=false; render(); }
+}
+function ingestPaste(text){
+  let j; try{ j=JSON.parse(text); }catch{ return msg("That isn't complete JSON. Copy the whole page and try again.",true); }
+  if(j&&j.error) return msg("That feed returned an error.",true);
+  if(findArr(j,"over_under_lines")){ const rows=parseUD(j); if(!rows.length) return msg("No Underdog lines found in that paste.",true);
+    const ids=new Set(rows.map(r=>r.id)); state.books.ud=[...(state.books.ud||[]).filter(r=>!ids.has(r.id)),...rows]; state.at.ud=Date.now(); msg(`Underdog: ${rows.length} lines loaded`); }
+  else if(Array.isArray(j.data)&&j.data.some(x=>x.type==="projection")){ state.books.pp=parsePP(j); state.at.pp=Date.now(); state.ppVia="browser"; store.set("eslg:pp",{rows:state.books.pp,at:state.at.pp}); msg(`PrizePicks: ${state.books.pp.length} lines loaded`); }
+  else return msg("That doesn't look like a PrizePicks or Underdog feed.",true);
+  compute(); render(); return true;
+}
+function msg(t,bad){ const m=$("#pasteMsg"); m.textContent=t; m.className="msg"+(bad?" bad":""); return !bad; }
+
+/* PrizePicks comes from the browser add-on (PrizePicks blocks the server). */
+window.addEventListener("message",e=>{
+  if(e.source!==window||!e.data) return;
+  if(e.data.type==="linegap-pp-status"){ if(state.addon!=="ok") state.addon=e.data.status; render(); }
+  if(e.data.type==="linegap-pp"&&typeof e.data.text==="string"){
+    try{ const rows=parsePP(JSON.parse(e.data.text)); if(rows.length){ state.books.pp=rows; state.at.pp=Date.now(); state.ppVia="browser"; state.addon="ok"; store.set("eslg:pp",{rows,at:state.at.pp}); compute(); render(); } }catch{}
+  }
+});
+const askAddon=()=>window.postMessage({type:"linegap-need-pp"},"*");
+
+/* ---------- Betr and Pick6: lines passed along from your own open tabs (add-on 2.0) ---------- */
+// Their exact formats aren't documented, so this walks the data looking for
+// "player + stat + line" and picks up the game and start time from around it.
+function parseGeneric(root, book){
+  const out=[], seen=new Set();
+  const num=v=>{ if(typeof v==="boolean") return null; const n=typeof v==="string"?parseFloat(v):v; return Number.isFinite(n)?n:null; };
+  const LINE_KEYS=["line","lineValue","line_score","lineScore","statValue","stat_value","projection","projectedValue","target","value","points"];
+  const STAT_KEYS=["statType","stat_type","stat","statName","displayStat","market","marketType","marketName","propType","category","type","name","label","title","description"];
+  const statWord=/kill|headshot|assist|death|fantasy|\bmaps?\b|round|first blood|kda/i;
+  function nameOf(o){
+    if(!o||typeof o!=="object") return null;
+    const p=o.player||o.athlete||o.participant;
+    if(p&&typeof p==="object"&&p!==o){ const n=nameOf(p); if(n) return n; }
+    for(const k of ["nickname","nickName","gamerTag","handle","username","playerName","displayName","shortName"]) if(typeof o[k]==="string"&&o[k].trim()) return o[k].trim();
+    if(typeof o.firstName==="string"||typeof o.lastName==="string") return [o.firstName,o.lastName].filter(Boolean).join(" ").trim()||null;
+    return null;
+  }
+  function walk(o, anc){
+    if(Array.isArray(o)){ for(const x of o) walk(x, anc); return; }
+    if(!o||typeof o!=="object") return;
+    let line=null; for(const k of LINE_KEYS){ const v=num(o[k]); if(v!=null){ line=v; break; } }
+    let stat=null; for(const k of STAT_KEYS) if(typeof o[k]==="string"&&statWord.test(o[k])&&o[k].length<60){ stat=o[k]; break; }
+    if(line!=null&&stat&&line>0&&line<1000){
+      let name=nameOf(o); for(let i=anc.length-1;!name&&i>=0;i--) name=nameOf(anc[i]);
+      let start=null, league=null, match="";
+      const around=anc.concat([o]);
+      for(let i=around.length-1;i>=0;i--){ const a=around[i]; if(Array.isArray(a)) continue;
+        start=start||a.startTime||a.start_time||a.scheduledAt||a.scheduled_at||a.startDate||a.date||null;
+        league=league||(typeof a.league==="string"?a.league:(a.league&&a.league.name))||(typeof a.sport==="string"?a.sport:null)||null;
+        if(!match&&Array.isArray(a.teams)&&a.teams.length===2) match=a.teams.map(x=>x.shortName||x.abbreviation||x.name||"").filter(Boolean).join(" vs ");
+      }
+      if(name){ const k=`${name}|${stat}|${line}`; if(!seen.has(k)){ seen.add(k); out.push({id:`${book}:${k}`,name,stat,line,start,leagueRaw:league||"",match,side:"both"}); } }
+    }
+    const next=anc.concat([o]);
+    for(const v of Object.values(o)) if(v&&typeof v==="object") walk(v,next);
+  }
+  walk(root,[]);
+  return out;
+}
+state.capture={};
+window.addEventListener("message",e=>{
+  if(e.source!==window||!e.data) return;
+  if(e.data.type==="linegap-addon") { state.addonVersion=e.data.version; render(); }
+  if(e.data.type==="linegap-book-none") { state.capture[e.data.book]={none:true}; renderBookStatus(); }
+  if(e.data.type==="linegap-book"&&Array.isArray(e.data.rows)){ // lines read straight off the book's page
+    const b=e.data.book; if(!BOOKS[b]) return;
+    const rows=e.data.rows.map((r,i)=>({...r, id:`${b}:${r.name}|${r.stat}|${r.start}`, match:r.opp?`vs ${r.opp}`:""}));
+    state.capture[b]={at:e.data.at, responses:0, rows:rows.length, sample:JSON.stringify(rows.slice(0,15))};
+    state.books[b]=rows; state.at[b]=e.data.at; compute(); render(); renderBookStatus(); return;
+  }
+  if(e.data.type==="linegap-book"&&Array.isArray(e.data.items)){
+    const b=e.data.book; if(!BOOKS[b]) return;
+    const rows=[], ids=new Set();
+    for(const text of e.data.items){ try{ for(const r of parseGeneric(JSON.parse(text),b)) if(!ids.has(r.id)){ ids.add(r.id); rows.push(r); } }catch{} }
+    state.capture[b]={at:e.data.at, responses:e.data.items.length, rows:rows.length, sample:(e.data.items[0]||"").slice(0,6000)};
+    state.books[b]=rows; state.at[b]=e.data.at;
+    compute(); render(); renderBookStatus();
+  }
+});
+function renderBookStatus(){
+  const el=$("#bookStatus"); if(!el) return;
+  el.innerHTML=["bt","dk"].map(b=>{ const c=state.capture[b];
+    const s=!c?(String(state.addonVersion||"").startsWith("2")?"waiting for the add-on…":"add-on 2.0 isn't installed yet (see the banner at the top)."):c.none?`nothing yet. Open ${b==="bt"?"apps.betr.app":"pick6.draftkings.com"} in another tab and click into an esports game.`
+      :c.responses?`${c.rows} esports lines found in ${c.responses} saved responses, ${ago(c.at)}.`:`${c.rows} lines read from your open tab, ${ago(c.at)}.`;
+    return `<div style="margin:6px 0">${LOGO(b)} <b>${BOOKS[b].label}:</b> <span class="msg">${s}</span>${c&&c.sample?` <button class="btn" data-copy="${b}" style="height:30px;margin-left:6px">Copy sample for Claude</button>`:""}</div>`; }).join("");
+}
+
+/* Sleeper sends player ids; names are looked up once and remembered. */
+const slNames=Object.assign({}, store.get("eslg:sltags")||{}); // gamer tags, e.g. "Rainwaker"
+function applySlNames(){ for(const r of state.books.sl||[]) if(!r.name&&r.slKey&&slNames[r.slKey]) r.name=slNames[r.slKey]; }
+let slBusy=false;
+async function resolveSleeperNames(){
+  if(slBusy||!state.books.sl) return; applySlNames();
+  const todo=[...new Set(state.books.sl.filter(r=>!r.name&&r.slKey).map(r=>r.slKey))]; if(!todo.length) return;
+  slBusy=true;
+  for(let i=0;i<todo.length;i+=12){
+    await Promise.all(todo.slice(i,i+12).map(async nk=>{ const [sp,id]=nk.split(":");
+      try{ const r=await fetch(`https://api.sleeper.app/players/${encodeURIComponent(sp)}/${encodeURIComponent(id)}`); if(r.ok){ const p=await r.json(); const n=p.metadata?.username||p.full_name||[p.first_name,p.last_name].filter(Boolean).join(" "); if(n) slNames[nk]=n; } }catch{} }));
+  }
+  store.set("eslg:sltags",slNames); applySlNames(); slBusy=false; compute(); render();
+}
+
+/* ---------- Rendering ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>(Math.round(n*100)/100).toString();
+const fmtTime=s=>{ if(!s) return ""; const d=new Date(s); return isNaN(d)?"":d.toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}); };
+const ago=t=>{ if(!t) return ""; const m=Math.round((Date.now()-t)/60000); return m<1?"just now":m<60?`${m}m ago`:`${Math.round(m/60)}h ago`; };
+const BOOK_SITE={pp:"prizepicks.com",ud:"underdogfantasy.com",sl:"sleeper.com",bt:"betr.app",dk:"pick6.draftkings.com",tp:"thunderpick.io"};
+// Each book's own site icon; falls back to the letter if it can't load
+const LOGO=id=>`<span class="logo" style="background:${BOOKS[id].color}" title="${BOOKS[id].label}">${BOOK_SITE[id]?`<img src="https://www.google.com/s2/favicons?domain=${BOOK_SITE[id]}&sz=128" alt="" loading="lazy" onerror="this.remove()">`:""}<b>${BOOKS[id].short}</b></span>`;
+
+function activeBooks(){ return BOOK_IDS.filter(id=>(state.books[id]||[]).length); }
+function cols(){ return window.matchMedia("(max-width:700px)").matches
+  ? `minmax(0,1.7fr) 56px 56px 58px`
+  : `minmax(170px,2fr) minmax(140px,1.5fr) 100px 100px 70px 80px`; }
+/* The selected book's line vs the average of every other book (fair lines where there are odds) */
+function view(p, id){
+  const me=p.books[id]; if(!me) return null;
+  const others=Object.entries(p.books).filter(([b])=>b!==id).map(([,r])=>r.eff);
+  const avg=others.length? others.reduce((a,b)=>a+b,0)/others.length : null;
+  const diff=avg==null?0:+(avg-me.eff).toFixed(2); // + = this book is lower → over
+  let lean=diff>0.001?"OVER":diff<-0.001?"UNDER":"";
+  if((lean==="OVER"&&me.side==="under")||(lean==="UNDER"&&me.side==="over")) lean="";
+  return { p, me, avg, gap:Math.abs(diff), pct: avg? +(Math.abs(diff)/avg*100).toFixed(1):0, lean };
+}
+function bookRows(id){ return state.props.map(p=>view(p,id)).filter(Boolean); }
+function rows(){
+  let r=bookRows(state.book).filter(v=>v.p.n>=state.minBooks);
+  if(state.game!=="ALL") r=r.filter(v=>v.p.league===state.game);
+  if(state.q){ const q=state.q.toLowerCase(); r=r.filter(v=>(v.p.player||"").toLowerCase().includes(q)||(v.p.match||"").toLowerCase().includes(q)); }
+  if(state.min>0) r=r.filter(v=>(state.mode==="num"?v.gap:v.pct)>=state.min);
+  return r.sort((a,b)=>(!!b.lean-!!a.lean)||(state.mode==="num"?b.gap-a.gap:b.pct-a.pct)||a.p.player.localeCompare(b.p.player));
+}
+function render(){
+  const books=activeBooks();
+  // banners
+  const bn=[];
+  if(state.fail) bn.push(`Couldn't load lines: ${esc(state.fail)}. Tap Refresh to try again.`);
+  if(WORKER_URL && !state.loading && !(state.books.pp||[]).length){
+    if(state.addon==="loading") bn.push('<span data-info></span>PrizePicks: loading from your browser…');
+    else if(state.addon==="failed") bn.push('PrizePicks: the add-on couldn\'t reach PrizePicks. Open app.prizepicks.com once in this browser, then tap Refresh.');
+    else if(!state.addon) bn.push(`<span data-info></span>PrizePicks needs the free browser add-on to load automatically. <a href="${WBASE()}/linegap.user.js" target="_blank" rel="noopener">Install it</a> (needs Tampermonkey), then reload. Or paste it in Settings.`);
+  }
+  if(WORKER_URL && state.addonChecked && !String(state.addonVersion||"").startsWith("2.2"))
+    bn.push(`Betr and Pick6 need the latest Line Gap add-on (2.2). <a href="${WBASE()}/linegap.user.js" target="_blank" rel="noopener">Install or update it here</a> (Tampermonkey), then reload this page.`);
+  $("#banners").innerHTML=bn.map(t=>`<div class="banner${t.includes("data-info")?" info":""}">${t}</div>`).join("");
+  const last=Math.max(0,...Object.values(state.at).filter(Boolean));
+  if(!busy) $("#updated").textContent = last?`Updated ${ago(last)}`:"";
+  document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===state.mode));
+  document.querySelectorAll("#minBooks button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v===state.minBooks));
+  // book picker
+  if(books.length&&!books.includes(state.book)) state.book=books[0];
+  $("#picker").innerHTML=books.map(id=>{
+    const B=BOOKS[id];
+    if(id!==state.book) return `<button class="bkbtn" data-b="${id}" title="${B.label}" aria-label="${B.label}" style="--c:${B.color}">${LOGO(id)}</button>`;
+    const all=bookRows(id), edge=all.filter(v=>v.p.n>=2&&v.lean).length;
+    return `<button class="bkbtn on" data-b="${id}" aria-pressed="true" style="--c:${B.color}">${LOGO(id)}<span class="nm">${B.label}<small>${all.length} lines</small></span><span class="ct">${edge}<small>WITH AN EDGE</small></span></button>`;
+  }).join("");
+  // game chips
+  const counts={}; for(const v of bookRows(state.book)) if(v.p.n>=state.minBooks) counts[v.p.league]=(counts[v.p.league]||0)+1;
+  const games=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+  if(state.game!=="ALL"&&!games.includes(state.game)) state.game="ALL";
+  $("#games").innerHTML=[`<button class="chip" data-g="ALL" aria-pressed="${state.game==="ALL"}">All</button>`,
+    ...games.map(g=>`<button class="chip" data-g="${esc(g)}" aria-pressed="${state.game===g}">${esc(GAME_NAMES[g]||g)}<em>${counts[g]}</em></button>`)].join("");
+  // table
+  const gt=cols(), B=BOOKS[state.book]||{label:"",color:"#555"};
+  $("#head").style.gridTemplateColumns=gt;
+  $("#head").innerHTML=`<div>Player</div><div class="colProp">Prop</div><div class="c">${B.label}</div><div class="c">Avg</div><div class="c colProp">Gap ${state.mode==="pct"?"%":""}</div><div class="c">Lean</div>`;
+  const r=rows();
+  if(!r.length){
+    $("#list").innerHTML=`<div class="empty">${state.loading?'<span class="spin"></span>Loading lines… this can take up to 30 seconds.':!books.length?"Waiting on lines.":"Nothing matches. Try “All” books or lower the min gap."}</div>`;
+    return;
+  }
+  const shown=r.slice(0,state.limit), dark=state.book==="ud"?"#1c1400":"#fff";
+  $("#list").innerHTML=shown.map((v,i)=>{ const p=v.p, me=v.me;
+    const arw=me.side==="over"?`<i class="arw" title="Only the over">▲</i>`:me.side==="under"?`<i class="arw" title="Only the under">▼</i>`:"";
+    const g=v.avg==null?"":state.mode==="num"?fmt(v.gap):v.pct+"%";
+    return `<div class="row" style="grid-template-columns:${gt}" data-i="${i}" tabindex="0" role="button">
+      <div class="who"><b>${esc(p.player)}<span class="tag">${esc(GAME_NAMES[p.league]||p.league)}</span></b><span>${esc(p.match)}${p.match&&p.start?" · ":""}${fmtTime(p.start)}</span><span class="prop">${esc(p.stat)}</span></div>
+      <div class="prop colProp">${esc(p.stat)}</div>
+      <div class="c">${arw}<span class="pill" style="background:${B.color};color:${dark}">${fmt(me.line)}</span>${me.fair!=null?`<span class="sub2">fair ${fmt(me.fair)}</span>`:""}</div>
+      <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg">${fmt(+v.avg.toFixed(1))}</span><span class="sub2">${p.n-1} book${p.n>2?"s":""}</span>`}</div>
+      <div class="c colProp"><span class="gapn">${g||'<span class="dash">–</span>'}</span></div>
+      <div class="c">${v.lean?`<span class="lean ${v.lean==="OVER"?"o":"u"}">${v.lean}</span>`:'<span class="dash">–</span>'}${v.lean?`<span class="sub2" style="position:static">${g}</span>`.replace('class="sub2"','class="sub2 mob"'):""}</div>
+    </div>`; }).join("")+(r.length>shown.length?`<button class="more" id="more">Show more (${r.length-shown.length} left)</button>`:"");
+  state.shown=shown;
+}
+function linesHTML(v){
+  const p=v.p, id=state.book, list=Object.entries(p.books).sort((a,b)=>a[1].eff-b[1].eff);
+  const op=OPENS[`${p.id}|${id}`];
+  const moved=op&&op.v!==v.me.line?`Moved from ${fmt(op.v)} to ${fmt(v.me.line)}`:`No line movement${op?` (opened at ${fmt(op.v)})`:""}`;
+  const best=v.lean==="OVER"?"over":v.lean==="UNDER"?"under":"";
+  return { moved, rows: list.map(([b,r])=>`<div class="bk ${b===id?"you":""}">${LOGO(b)}<span class="n">${BOOKS[b].label}${b===id?" (you)":""}${r.side!=="both"?` <small style="color:var(--muted)">(${r.side} only)</small>`:""}</span><span class="v">${fmt(r.line)}${r.fair!=null?`<small>fair ${fmt(r.fair)}</small>`:""}</span></div>`).join(""),
+    note: best?`<div class="note">${BOOKS[id].label} is the ${v.lean==="OVER"?"lowest":"highest"} vs the average: lean ${v.lean}</div>`:"" };
+}
+function showTip(row){
+  const v=state.shown[+row.dataset.i]; if(!v||v.p.n<2){ hideTip(); return; }
+  const h=linesHTML(v), tip=$("#tip");
+  tip.innerHTML=`<div class="mv">${h.moved}</div><h4>Lines across books</h4>${h.rows}${h.note}`;
+  tip.classList.add("on");
+  const a=row.querySelectorAll(".c")[1].getBoundingClientRect(), w=tip.offsetWidth, hh=tip.offsetHeight;
+  let x=a.left-w/2+a.width/2, y=a.top-hh-8; if(y<8) y=a.bottom+8;
+  tip.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px"; tip.style.top=Math.min(y,innerHeight-hh-8)+"px";
+}
+function hideTip(){ $("#tip").classList.remove("on"); }
+function openSheet(v){
+  hideTip(); const p=v.p, h=linesHTML(v);
+  $("#sheet").innerHTML=`<h3>${esc(p.player)} · ${esc(p.stat)}</h3>
+    <div class="mv">${esc(p.match)} ${fmtTime(p.start)}<br>${h.moved}</div>
+    <h4>Lines across books</h4>${h.rows}${h.note}
+    <button class="btn close" id="closeSheet">Close</button>`;
+  $("#pop").classList.add("on"); $("#closeSheet").focus();
+}
+
+/* ---------- Controls ---------- */
+$("#mode").addEventListener("click",e=>{ const v=e.target.closest("button")?.dataset.v; if(v){ state.mode=v; render(); } });
+$("#refresh").addEventListener("click",()=>{ askAddon(); WORKER_URL?load(true):$("#settings").hidden=false; });
+$("#settingsBtn").addEventListener("click",()=>{ $("#settings").hidden=!$("#settings").hidden; renderBookStatus(); });
+$("#bookStatus").addEventListener("click",async e=>{ const b=e.target.closest("[data-copy]")?.dataset.copy; if(!b) return;
+  try{ await navigator.clipboard.writeText(state.capture[b].sample); e.target.textContent="Copied"; }catch{ e.target.textContent="Couldn't copy"; } });
+$("#games").addEventListener("click",e=>{ const g=e.target.closest("button")?.dataset.g; if(g){ state.game=g; state.limit=200; render(); } });
+let qt; $("#q").addEventListener("input",e=>{ clearTimeout(qt); qt=setTimeout(()=>{ state.q=e.target.value.trim(); state.limit=200; render(); },150); });
+$("#min").addEventListener("input",e=>{ state.min=parseFloat(e.target.value)||0; render(); });
+$("#minBooks").addEventListener("click",e=>{ const v=e.target.closest("button")?.dataset.v; if(v){ state.minBooks=+v; localStorage.setItem("eslg:minBooks",v); state.limit=200; render(); } });
+$("#picker").addEventListener("click",e=>{ const b=e.target.closest("[data-b]")?.dataset.b; if(b){ state.book=b; localStorage.setItem("eslg:book",b); state.limit=200; render(); } });
+if(window.matchMedia("(hover:hover)").matches){
+  $("#list").addEventListener("mouseover",e=>{ const row=e.target.closest(".row[data-i]"); if(row) showTip(row); });
+  $("#list").addEventListener("mouseleave",hideTip);
+  window.addEventListener("scroll",hideTip,{passive:true});
+}
+$("#paste").addEventListener("input",e=>{ const t=e.target.value.trim(); if(t&&ingestPaste(t)) e.target.value=""; });
+$("#aliasSave").addEventListener("click",()=>{ const t=$("#aliasBox").value; ALIAS=parseAliases(t); store.set("lg:aliases",t); compute(); render(); $("#aliasMsg").textContent="Saved."; });
+$("#list").addEventListener("click",e=>{ if(e.target.id==="more"){ state.limit+=200; render(); return; } const row=e.target.closest(".row[data-i]"); if(row) openSheet(state.shown[+row.dataset.i]); });
+$("#list").addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.matches(".row[data-i]")){ e.preventDefault(); e.target.click(); } });
+$("#pop").addEventListener("click",e=>{ if(e.target.id==="pop"||e.target.id==="closeSheet") $("#pop").classList.remove("on"); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("#pop").classList.remove("on"); });
+window.addEventListener("resize",()=>{ clearTimeout(window.__rz); window.__rz=setTimeout(render,150); });
+
+/* ---------- Start ---------- */
+const a=store.get("lg:aliases"); if(a){ $("#aliasBox").value=a; ALIAS=parseAliases(a); }
+const pp=store.get("eslg:pp"); if(pp?.rows&&Date.now()-pp.at<6*3600e3){ state.books.pp=pp.rows; state.at.pp=pp.at; state.ppVia="browser"; }
+compute(); render();
+if(WORKER_URL) load(true); else $("#settings").hidden=false;
+setTimeout(askAddon,50);
+setTimeout(()=>{ state.addonChecked=true; render(); renderBookStatus(); },2500); // add-on 2.0 answers within a moment
+}
+</script>
+</body>
+</html>
