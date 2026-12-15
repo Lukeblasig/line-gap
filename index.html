@@ -84,7 +84,12 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .logo{position:relative;overflow:hidden;flex:none}
 .logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .logo img+b{visibility:hidden}
-.empty{padding:48px 16px;text-align:center;color:var(--muted)}
+.empty{padding:48px 16px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:6px;align-items:center}
+.empty b{color:var(--text);font-size:15px}
+.row.sk{cursor:default}.row.sk:hover{background:none}
+.skb{display:block;border-radius:6px;margin:3px 0;background:linear-gradient(90deg,#131a2b 25%,#1e2742 50%,#131a2b 75%);background-size:200% 100%;animation:shim 1.3s linear infinite}
+.c .skb{margin:0 auto}
+@keyframes shim{from{background-position:200% 0}to{background-position:-200% 0}}
 .spin{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 .more{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:14px;font-weight:600;color:var(--accent)}
@@ -694,7 +699,14 @@ function render(){
   $("#head").innerHTML=`<div>Player</div><div class="colProp">Prop</div><div class="c" title="${B.label}" aria-label="${B.label}">${BOOKS[state.book]?LOGO(state.book):B.label}</div><div class="c">Avg</div><div class="c colProp">Gap ${state.mode==="pct"?"%":""}</div><div class="c">Lean</div>`;
   const r=rows();
   if(!r.length){
-    $("#list").innerHTML=`<div class="empty">${state.loading?'<span class="spin"></span>Loading lines… this can take up to 30 seconds.':!books.length?"Waiting on lines.":"No edges right now. Try “All” books or lower the min gap."}</div>`;
+    if(state.loading||!books.length){ // skeleton rows only while lines are still on the way
+      const b=(w,h=12)=>`<i class="skb" style="width:${w}px;height:${h}px"></i>`;
+      $("#list").innerHTML=Array.from({length:7},(_,i)=>`<div class="row sk" style="grid-template-columns:${gt};opacity:${1-i*.11}">
+        <div>${b(90+((i*37)%60))}${b(150+((i*53)%70),9)}</div><div class="colProp">${b(100+((i*29)%40))}</div>
+        <div class="c">${b(46,26)}</div><div class="c">${b(46,26)}</div><div class="c colProp">${b(30)}</div><div class="c">${b(48)}</div></div>`).join("");
+      return;
+    }
+    $("#list").innerHTML=`<div class="empty"><b>No edges right now</b><span>Lines move all day. Tap Refresh, or switch to “All” books or a lower min gap.</span></div>`;
     return;
   }
   const shown=r.slice(0,state.limit), dark=state.book==="ud"?"#1c1400":"#fff";
