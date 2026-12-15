@@ -684,6 +684,7 @@ function view(p, id){
 let VCACHE={}; // each book's rows, worked out once per data load
 // "Compare to": every other book, or just one rival (Underdog; PrizePicks when you're on Underdog)
 const rival=id=>id==="ud"?"pp":"ud";
+const PILL={ud:"#b0900c",pp:"#8000ff"}; // one-book compare: that book's own color
 function bookRows(id){ return VCACHE[id]||(VCACHE[id]=state.props.map(p=>view(p,id)).filter(Boolean)); }
 function rows(){
   const need=+state.vs||0; // 3+ / 4+: the line is up at that many books, this one included
@@ -733,7 +734,7 @@ function render(){
   // table
   const gt=cols(), B=BOOKS[state.book]||{label:"",color:"#555"};
   $("#head").style.gridTemplateColumns=gt;
-  $("#head").innerHTML=`<div>Player</div><div class="colProp">Prop</div><div class="c" title="${B.label}" aria-label="${B.label}">${BOOKS[state.book]?LOGO(state.book):B.label}</div><div class="c">Avg</div><div class="c colProp">Gap ${state.mode==="pct"?"%":""}</div><div class="c">Lean</div>`;
+  $("#head").innerHTML=`<div>Player</div><div class="colProp">Prop</div><div class="c" title="${B.label}" aria-label="${B.label}">${BOOKS[state.book]?LOGO(state.book):B.label}</div><div class="c">${state.vs==="one"?LOGO(rival(state.book)):"Avg"}</div><div class="c colProp">Gap ${state.mode==="pct"?"%":""}</div><div class="c">Lean</div>`;
   const r=rows();
   if(!r.length){
     if(state.loading||!books.length){ // skeleton rows only while lines are still on the way
@@ -754,7 +755,7 @@ function render(){
       <div class="who"><b>${esc(p.player)}<span class="tag">${esc(GAME_NAMES[p.league]||p.league)}</span>${copyBtn(p.player)}</b><span class="mt2">${esc(matchName(p.match))}${p.match&&p.start?" · ":""}${fmtTime(p.start)}</span><span class="prop">${esc(p.stat)}</span></div>
       <div class="prop colProp">${esc(p.stat)}</div>
       <div class="c">${arw}<span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span>${me.fair!=null?`<span class="sub2">line ${fmt(me.line)}</span>`:""}</div>
-      <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg">${fmt(+v.avg.toFixed(1))}</span>${state.vs==="one"?"":`<span class="sub2">${v.n} book${v.n>1?"s":""}</span>`}`}</div>
+      <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg" ${state.vs==="one"?`style="background:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color};--glow:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color}"`:""}>${fmt(+v.avg.toFixed(1))}</span>${state.vs==="one"?"":`<span class="sub2">${v.n} book${v.n>1?"s":""}</span>`}`}</div>
       <div class="c colProp"><span class="gapn">${g||'<span class="dash">–</span>'}</span></div>
       <div class="c">${v.lean?`<span class="lean ${v.lean==="OVER"?"o":"u"}">${v.consensus?`<i class="cdot" title="${v.consensus.n} books agree at ${fmt(v.consensus.at)}. ${B.label} is at ${fmt(me.fair??me.line)}."></i>`:""}${v.lean}</span>`:'<span class="dash">–</span>'}${v.lean?`<span class="sub2" style="position:static">${g}</span>`.replace('class="sub2"','class="sub2 mob"'):""}</div>
     </div>${state.open===p.id?`<div class="xp">${matchView(v)}</div>`:""}`; }).join("")+(r.length>shown.length?`<button class="more" id="more"><span class="spin"></span>Loading more… ${r.length-shown.length} left</button>`:"");
