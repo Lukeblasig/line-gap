@@ -179,6 +179,11 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .sheet h4.mt{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .xp{background:var(--xp);border-bottom:1px solid var(--line);padding:14px 18px 16px}
 .row[aria-expanded="true"]{background:var(--hover)}
+.xpk{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:12px}
+.xpk button{border:0;background:var(--card);color:var(--muted);font-weight:700;font-size:12.5px;padding:6px 14px;transition:background .14s,color .14s}
+.xpk button:hover{color:var(--text);background:var(--hv)}
+.xpk button[aria-pressed="true"]{background:var(--accent);color:var(--onacc)}
+html.tide .xpk{border-radius:999px}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .team{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 8px}
 .team h4{margin:0 0 6px 8px;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--text)}
@@ -823,27 +828,33 @@ function matchView(v){
   const p=v.p, me=teamInfo(p), t0=Date.parse(p.start);
   const A=tnorm(me.team), Bn=tnorm(me.opp);
   const sides={a:[],b:[],x:[]};
+  // Kills / Headshots switch (same maps as the clicked line)
+  const sk=s=>s.split("|")[1]||"", base=sk(p.key), kinds=/\b(kills|headshots)\b/.test(base);
+  const kind=kinds?(state.xpKind||(/headshots/.test(base)?"headshots":"kills")):null;
+  const target=kinds?base.replace(/\b(kills|headshots)\b/,kind):base;
+  const isMe=q=>q.player===p.player;
   for(const q of state.props){
-    if(q.league!==p.league||q.stat!==p.stat) continue;
+    if(q.league!==p.league||sk(q.key)!==target) continue;
     if(p.start&&q.start&&Math.abs(Date.parse(q.start)-t0)>90*60e3) continue;
     const ti=teamInfo(q);
-    if(q!==p&&!ti.names.some(n=>me.names.some(m=>sameTeam(n,m)))) continue;
+    if(!isMe(q)&&!ti.names.some(n=>me.names.some(m=>sameTeam(n,m)))) continue;
     const qv=view(q,state.book)||{p:q,me:null,avg:null,lean:""};
     const qt=tnorm(ti.team), qo=tnorm(ti.opp);
-    const side=q===p?"a": qt&&A&&sameTeam(qt,A)?"a": qt&&Bn&&sameTeam(qt,Bn)?"b": qo&&A&&sameTeam(qo,A)?"b": qo&&Bn&&sameTeam(qo,Bn)?"a":"x";
+    const side=isMe(q)?"a": qt&&A&&sameTeam(qt,A)?"a": qt&&Bn&&sameTeam(qt,Bn)?"b": qo&&A&&sameTeam(qo,A)?"b": qo&&Bn&&sameTeam(qo,Bn)?"a":"x";
     if(!sides[side].some(o=>o.p.player===q.player)) sides[side].push(qv);
   }
   const gapTxt=qv=>qv.avg==null||!qv.me?"–":state.mode==="num"?fmt(qv.gap):qv.pct+"%";
   const line=(qv)=>{ const q=qv.p, r=q.books[state.book];
     state.mviews[q.id]=qv;
-    return `<div class="mrow${q===p?" me":""}" data-pid="${esc(q.id)}"><span class="mn">${esc(q.player)}${copyBtn(q.player)}</span>
+    return `<div class="mrow${isMe(q)?" me":""}" data-pid="${esc(q.id)}"><span class="mn">${esc(q.player)}${copyBtn(q.player)}</span>
       <span class="mv2">${r?fmt(r.fair??r.line):"–"}</span>
       <span class="mv2 avgc">${qv.avg!=null?fmt(+qv.avg.toFixed(1)):"–"}</span>
       <span class="mv2">${gapTxt(qv)}</span>
       <span class="mv2"><span class="lean ${qv.lean==="OVER"?"o":qv.lean==="UNDER"?"u":""}">${qv.lean||"–"}${qv.consensus?`<i class="cdot" title="All ${qv.consensus.n} other books are ${qv.lean==="UNDER"?"lower":"higher"}"></i>`:""}</span></span></div>`; };
   const block=(title,list)=>list.length?`<div class="team"><h4>${esc(title)}</h4><div class="mrow mh"><span class="mn">Player</span><span class="mv2" title="${BOOKS[state.book].label}">${LOGO(state.book)}</span><span class="mv2">Avg</span><span class="mv2">Gap${state.mode==="pct"?" %":""}</span><span class="mv2">Lean</span></div>${list.map(line).join("")}</div>`:"";
   const sortL=l=>l.sort((a,b)=>(b.gap||0)-(a.gap||0));
-  return `<div class="teams">${block(me.team||"His team",sortL(sides.a))}${block(me.opp||"Opponent",sortL(sides.b))}</div>${block("Same match, team unknown",sortL(sides.x))}`;
+  const sw=kinds?`<div class="xpk">${["kills","headshots"].map(k=>`<button data-k="${k}" aria-pressed="${k===kind}">${k==="kills"?"Kills":"Headshots"}</button>`).join("")}</div>`:"";
+  return `${sw}<div class="teams">${block(me.team||"His team",sortL(sides.a))}${block(me.opp||"Opponent",sortL(sides.b))}</div>${block("Same match, team unknown",sortL(sides.x))}`;
 }
 function openSheet(v){
   hideTip(); const p=v.p, h=linesHTML(v);
@@ -900,8 +911,9 @@ $("#paste").addEventListener("input",e=>{ const t=e.target.value.trim(); if(t&&i
 $("#aliasSave").addEventListener("click",()=>{ const t=$("#aliasBox").value; ALIAS=parseAliases(t); store.set("lg:aliases",t); compute(); render(); $("#aliasMsg").textContent="Saved."; });
 $("#list").addEventListener("click",async e=>{ const cp=e.target.closest("[data-copy-name]");
   if(cp){ e.stopPropagation(); try{ await navigator.clipboard.writeText(cp.dataset.copyName); cp.classList.add("ok"); cp.title="Copied"; setTimeout(()=>{ cp.classList.remove("ok"); cp.title="Copy name"; },1200); }catch{} return; }
+  const k=e.target.closest("[data-k]"); if(k){ state.xpKind=k.dataset.k; render(); return; }
   if(e.target.id==="more"){ state.limit+=50; render(); return; } const row=e.target.closest(".row[data-i]"); if(!row) return;
-  const id=state.shown[+row.dataset.i].p.id; state.open=state.open===id?null:id; hideTip(); render(); });
+  const id=state.shown[+row.dataset.i].p.id; state.open=state.open===id?null:id; state.xpKind=null; hideTip(); render(); });
 $("#list").addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.matches(".row[data-i]")){ e.preventDefault(); e.target.click(); } });
 $("#pop").addEventListener("click",e=>{ if(e.target.id==="pop"||e.target.id==="closeSheet") $("#pop").classList.remove("on"); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("#pop").classList.remove("on"); });
