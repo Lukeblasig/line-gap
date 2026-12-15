@@ -7,3 +7,6 @@ keep_vars = true
 [[kv_namespaces]]
 binding = "LINES"
 id = "a3006027181c457bba581673ca416042"
+
+[triggers]
+crons = ["*/10 * * * *"]
