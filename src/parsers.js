@@ -17,6 +17,7 @@ function parsePP(j){
     const line=parseFloat(a.line_score); if(!Number.isFinite(line)) continue;
     out.push({ name:pl.display_name||pl.name||"", match:pl.team&&a.description?`${pl.team} vs ${a.description}`:(a.description||pl.team||""),
       leagueRaw:inc[`league:${rel.league?.data?.id}`]?.attributes?.name||pl.league||"", stat:a.stat_type||a.stat_display_name||"",
+      team:pl.team||"", opp:(a.description||"").replace(/\s+maps?\s*[\d\-+ ]+$/i,"").trim(),
       line, start:a.start_time||null, promo:!!a.is_promo });
   }
   return out;

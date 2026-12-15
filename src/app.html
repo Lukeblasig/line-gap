@@ -42,6 +42,7 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .banner a{color:inherit;font-weight:700}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
+#games{height:32px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 10px;font-size:13px;font-weight:600}
 .chip{height:32px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 12px;font-size:13px;font-weight:600;color:var(--muted)}
 .chip[aria-pressed="true"]{color:var(--text);border-color:var(--text)}
 .chip em{font-style:normal;color:var(--muted);font-weight:500;margin-left:4px}
@@ -112,6 +113,14 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .bk.over,.bk.under{background:#12251a}
 .sheet .note{font-size:12px;color:#4ade80;margin-top:10px}
 .sheet .close{margin-top:12px;width:100%}
+.sheet{max-height:calc(100vh - 32px);overflow:auto;width:420px}
+.sheet h4.mt{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.mrow{display:grid;grid-template-columns:1fr 64px 56px 62px;align-items:center;padding:6px 8px;border-radius:7px;font-size:14px}
+.mrow.mh{font-size:11px;color:var(--muted);font-weight:700;padding-top:0}
+.mrow.me{background:#1d2233}
+.mrow .mn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv2{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.mv2.avgc{color:#8fa0ff}
 /* settings */
 .panel{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px 16px;margin-bottom:12px}
 .panel[hidden]{display:none}
@@ -173,7 +182,7 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
   <div class="picker" id="picker"></div>
 
   <div class="filters">
-    <div class="chips" id="games"></div>
+    <select id="games" aria-label="Game"></select>
     <input id="q" type="search" placeholder="Search player or team" aria-label="Search">
     <label>Min gap <input id="min" type="number" min="0" step="0.5" value="0"></label>
     <div class="seg" id="minBooks" title="How many books have this line"><button data-v="1">All</button><button data-v="2">2+ books</button><button data-v="3">3+</button><button data-v="4">4+</button></div>
@@ -475,8 +484,10 @@ function render(){
   const counts={}; for(const v of bookRows(state.book)) if(v.p.n>=state.minBooks) counts[v.p.league]=(counts[v.p.league]||0)+1;
   const games=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
   if(state.game!=="ALL"&&!games.includes(state.game)) state.game="ALL";
-  $("#games").innerHTML=[`<button class="chip" data-g="ALL" aria-pressed="${state.game==="ALL"}">All</button>`,
-    ...games.map(g=>`<button class="chip" data-g="${esc(g)}" aria-pressed="${state.game===g}">${esc(GAME_NAMES[g]||g)}<em>${counts[g]}</em></button>`)].join("");
+  const total=Object.values(counts).reduce((a,b)=>a+b,0);
+  $("#games").innerHTML=[`<option value="ALL">All games (${total})</option>`,
+    ...games.map(g=>`<option value="${esc(g)}">${esc(GAME_NAMES[g]||g)} (${counts[g]})</option>`)].join("");
+  $("#games").value=state.game;
   // table
   const gt=cols(), B=BOOKS[state.book]||{label:"",color:"#555"};
   $("#head").style.gridTemplateColumns=gt;
@@ -493,7 +504,7 @@ function render(){
     return `<div class="row" style="grid-template-columns:${gt}" data-i="${i}" tabindex="0" role="button">
       <div class="who"><b>${esc(p.player)}<span class="tag">${esc(GAME_NAMES[p.league]||p.league)}</span></b><span>${esc(p.match)}${p.match&&p.start?" · ":""}${fmtTime(p.start)}</span><span class="prop">${esc(p.stat)}</span></div>
       <div class="prop colProp">${esc(p.stat)}</div>
-      <div class="c">${arw}<span class="pill" style="background:${B.color};color:${dark}">${fmt(me.line)}</span>${me.fair!=null?`<span class="sub2">fair ${fmt(me.fair)}</span>`:""}</div>
+      <div class="c">${arw}<span class="pill" style="background:${B.color};color:${dark}">${fmt(me.fair??me.line)}</span>${me.fair!=null?`<span class="sub2">line ${fmt(me.line)}</span>`:""}</div>
       <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg">${fmt(+v.avg.toFixed(1))}</span><span class="sub2">${p.n-1} book${p.n>2?"s":""}</span>`}</div>
       <div class="c colProp"><span class="gapn">${g||'<span class="dash">–</span>'}</span></div>
       <div class="c">${v.lean?`<span class="lean ${v.lean==="OVER"?"o":"u"}">${v.lean}</span>`:'<span class="dash">–</span>'}${v.lean?`<span class="sub2" style="position:static">${g}</span>`.replace('class="sub2"','class="sub2 mob"'):""}</div>
@@ -501,11 +512,11 @@ function render(){
   state.shown=shown;
 }
 function linesHTML(v){
-  const p=v.p, id=state.book, list=Object.entries(p.books).sort((a,b)=>a[1].eff-b[1].eff);
+  const p=v.p, id=state.book, list=Object.entries(p.books).sort((a,b)=>(b[0]===id)-(a[0]===id)||a[1].eff-b[1].eff);
   const op=OPENS[`${p.id}|${id}`];
   const moved=op&&op.v!==v.me.line?`Moved from ${fmt(op.v)} to ${fmt(v.me.line)}`:`No line movement${op?` (opened at ${fmt(op.v)})`:""}`;
   const best=v.lean==="OVER"?"over":v.lean==="UNDER"?"under":"";
-  return { moved, rows: list.map(([b,r])=>`<div class="bk ${b===id?"you":""}">${LOGO(b)}<span class="n">${BOOKS[b].label}${b===id?" (you)":""}${r.side!=="both"?` <small style="color:var(--muted)">(${r.side} only)</small>`:""}</span><span class="v">${fmt(r.line)}${r.fair!=null?`<small>fair ${fmt(r.fair)}</small>`:""}</span></div>`).join(""),
+  return { moved, rows: list.map(([b,r])=>`<div class="bk ${b===id?"you":""}">${LOGO(b)}<span class="n">${BOOKS[b].label}${b===id?" (you)":""}${r.side!=="both"?` <small style="color:var(--muted)">(${r.side} only)</small>`:""}</span><span class="v">${fmt(r.fair??r.line)}${r.fair!=null?`<small>line ${fmt(r.line)}</small>`:""}</span></div>`).join(""),
     note: best?`<div class="note">${BOOKS[id].label} is the ${v.lean==="OVER"?"lowest":"highest"} vs the average: lean ${v.lean}</div>`:"" };
 }
 function showTip(row){
@@ -518,11 +529,47 @@ function showTip(row){
   tip.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px"; tip.style.top=Math.min(y,innerHeight-hh-8)+"px";
 }
 function hideTip(){ $("#tip").classList.remove("on"); }
+/* ---------- The match: both teams' players on the same prop ---------- */
+const tnorm=s=>String(s||"").toLowerCase().replace(/\s+maps?\s*[\d\-+ ]+$/,"").replace(/[^a-z0-9]/g,"");
+const sameTeam=(a,b)=>!!a&&!!b&&(a===b||(a.length>=3&&b.length>=3&&(a.startsWith(b)||b.startsWith(a))));
+function teamInfo(p){ // {team, opp, names[]}
+  let team="", opp=""; const names=new Set();
+  for(const r of Object.values(p.books)){
+    if(r.team&&!team) team=r.team; if(r.opp&&!opp) opp=r.opp;
+    for(const s of String(r.match||"").split(/\s+vs\.?\s+/i)) if(tnorm(s)) names.add(tnorm(s));
+    if(r.team) names.add(tnorm(r.team)); if(r.opp) names.add(tnorm(r.opp));
+  }
+  return { team, opp, names:[...names] };
+}
+function matchView(v){
+  const p=v.p, me=teamInfo(p), t0=Date.parse(p.start);
+  const A=tnorm(me.team), Bn=tnorm(me.opp);
+  const sides={a:[],b:[],x:[]};
+  for(const q of state.props){
+    if(q.league!==p.league||q.stat!==p.stat) continue;
+    if(p.start&&q.start&&Math.abs(Date.parse(q.start)-t0)>90*60e3) continue;
+    const ti=teamInfo(q);
+    if(q!==p&&!ti.names.some(n=>me.names.some(m=>sameTeam(n,m)))) continue;
+    const qv=view(q,state.book)||{p:q,me:null,avg:null,lean:""};
+    const qt=tnorm(ti.team), qo=tnorm(ti.opp);
+    const side=q===p?"a": qt&&A&&sameTeam(qt,A)?"a": qt&&Bn&&sameTeam(qt,Bn)?"b": qo&&A&&sameTeam(qo,A)?"b": qo&&Bn&&sameTeam(qo,Bn)?"a":"x";
+    if(!sides[side].some(o=>o.p.player===q.player)) sides[side].push(qv);
+  }
+  const avgOf=q=>{ const l=Object.values(q.books).map(r=>r.eff); return l.reduce((a,b)=>a+b,0)/l.length; };
+  const line=(qv)=>{ const q=qv.p, r=q.books[state.book];
+    return `<div class="mrow${q===p?" me":""}"><span class="mn">${esc(q.player)}</span>
+      <span class="mv2">${r?fmt(r.fair??r.line):"–"}</span>
+      <span class="mv2 avgc">${qv.avg!=null?fmt(+qv.avg.toFixed(1)):r?"–":fmt(+avgOf(q).toFixed(1))}</span>
+      <span class="mv2 lean ${qv.lean==="OVER"?"o":qv.lean==="UNDER"?"u":""}">${qv.lean||"–"}</span></div>`; };
+  const block=(title,list)=>list.length?`<h4 class="mt">${esc(title)}</h4><div class="mrow mh"><span class="mn">Player</span><span class="mv2">${BOOKS[state.book].label}</span><span class="mv2">Avg</span><span class="mv2">Lean</span></div>${list.map(line).join("")}`:"";
+  return block(me.team||"His team",sides.a)+block(me.opp||"Opponent",sides.b)+block("Same match, team unknown",sides.x);
+}
 function openSheet(v){
   hideTip(); const p=v.p, h=linesHTML(v);
   $("#sheet").innerHTML=`<h3>${esc(p.player)} · ${esc(p.stat)}</h3>
     <div class="mv">${esc(p.match)} ${fmtTime(p.start)}<br>${h.moved}</div>
     <h4>Lines across books</h4>${h.rows}${h.note}
+    ${matchView(v)}
     <button class="btn close" id="closeSheet">Close</button>`;
   $("#pop").classList.add("on"); $("#closeSheet").focus();
 }
@@ -533,7 +580,7 @@ $("#refresh").addEventListener("click",()=>{ askAddon(); WORKER_URL?load(true):$
 $("#settingsBtn").addEventListener("click",()=>{ $("#settings").hidden=!$("#settings").hidden; renderBookStatus(); });
 $("#bookStatus").addEventListener("click",async e=>{ const b=e.target.closest("[data-copy]")?.dataset.copy; if(!b) return;
   try{ await navigator.clipboard.writeText(state.capture[b].sample); e.target.textContent="Copied"; }catch{ e.target.textContent="Couldn't copy"; } });
-$("#games").addEventListener("click",e=>{ const g=e.target.closest("button")?.dataset.g; if(g){ state.game=g; state.limit=200; render(); } });
+$("#games").addEventListener("change",e=>{ state.game=e.target.value; state.limit=200; render(); });
 let qt; $("#q").addEventListener("input",e=>{ clearTimeout(qt); qt=setTimeout(()=>{ state.q=e.target.value.trim(); state.limit=200; render(); },150); });
 $("#min").addEventListener("input",e=>{ state.min=parseFloat(e.target.value)||0; render(); });
 $("#minBooks").addEventListener("click",e=>{ const v=e.target.closest("button")?.dataset.v; if(v){ state.minBooks=+v; localStorage.setItem("eslg:minBooks",v); state.limit=200; render(); } });
