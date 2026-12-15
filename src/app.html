@@ -127,6 +127,9 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .mrow.mh{font-size:11px;color:var(--muted);font-weight:700;padding-top:0}
 .mrow.me{background:#1d2233}
 .mrow .mn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp{border:0;background:none;color:var(--muted);padding:2px 4px;margin-left:4px;vertical-align:-1px;border-radius:5px;line-height:0;opacity:.7}
+.cp:hover{color:var(--text);opacity:1;background:#1f2536}
+.cp.ok{color:#4ade80;opacity:1}
 .mv2{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .mv2.avgc{color:#8fa0ff}
 /* settings */
@@ -510,7 +513,7 @@ function render(){
     const arw=me.side==="over"?`<i class="arw" title="Only the over">▲</i>`:me.side==="under"?`<i class="arw" title="Only the under">▼</i>`:"";
     const g=v.avg==null?"":state.mode==="num"?fmt(v.gap):v.pct+"%";
     return `<div class="row" style="grid-template-columns:${gt}" data-i="${i}" tabindex="0" role="button" aria-expanded="${state.open===p.id}">
-      <div class="who"><b>${esc(p.player)}<span class="tag">${esc(GAME_NAMES[p.league]||p.league)}</span></b><span>${esc(p.match)}${p.match&&p.start?" · ":""}${fmtTime(p.start)}</span><span class="prop">${esc(p.stat)}</span></div>
+      <div class="who"><b>${esc(p.player)}${copyBtn(p.player)}<span class="tag">${esc(GAME_NAMES[p.league]||p.league)}</span></b><span>${esc(p.match)}${p.match&&p.start?" · ":""}${fmtTime(p.start)}</span><span class="prop">${esc(p.stat)}</span></div>
       <div class="prop colProp">${esc(p.stat)}</div>
       <div class="c">${arw}<span class="pill" style="background:${B.color};color:${dark}">${fmt(me.fair??me.line)}</span>${me.fair!=null?`<span class="sub2">line ${fmt(me.line)}</span>`:""}</div>
       <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg">${fmt(+v.avg.toFixed(1))}</span><span class="sub2">${p.n-1} book${p.n>2?"s":""}</span>`}</div>
@@ -519,6 +522,7 @@ function render(){
     </div>${state.open===p.id?`<div class="xp">${matchView(v)}</div>`:""}`; }).join("")+(r.length>shown.length?`<button class="more" id="more">Show more (${r.length-shown.length} left)</button>`:"");
   state.shown=shown;
 }
+const copyBtn=n=>`<button class="cp" data-copy-name="${esc(n)}" title="Copy name" aria-label="Copy ${esc(n)}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>`;
 function linesHTML(v){
   const p=v.p, id=state.book, list=Object.entries(p.books).sort((a,b)=>(b[0]===id)-(a[0]===id)||a[1].eff-b[1].eff);
   const op=OPENS[`${p.id}|${id}`];
@@ -566,7 +570,7 @@ function matchView(v){
   }
   const gapTxt=qv=>qv.avg==null||!qv.me?"–":state.mode==="num"?fmt(qv.gap):qv.pct+"%";
   const line=(qv)=>{ const q=qv.p, r=q.books[state.book];
-    return `<div class="mrow${q===p?" me":""}"><span class="mn">${esc(q.player)}</span>
+    return `<div class="mrow${q===p?" me":""}"><span class="mn">${esc(q.player)}${copyBtn(q.player)}</span>
       <span class="mv2">${r?fmt(r.fair??r.line):"–"}</span>
       <span class="mv2 avgc">${qv.avg!=null?fmt(+qv.avg.toFixed(1)):"–"}</span>
       <span class="mv2">${gapTxt(qv)}</span>
@@ -603,7 +607,9 @@ if(window.matchMedia("(hover:hover)").matches){
 }
 $("#paste").addEventListener("input",e=>{ const t=e.target.value.trim(); if(t&&ingestPaste(t)) e.target.value=""; });
 $("#aliasSave").addEventListener("click",()=>{ const t=$("#aliasBox").value; ALIAS=parseAliases(t); store.set("lg:aliases",t); compute(); render(); $("#aliasMsg").textContent="Saved."; });
-$("#list").addEventListener("click",e=>{ if(e.target.id==="more"){ state.limit+=200; render(); return; } const row=e.target.closest(".row[data-i]"); if(!row) return;
+$("#list").addEventListener("click",async e=>{ const cp=e.target.closest("[data-copy-name]");
+  if(cp){ e.stopPropagation(); try{ await navigator.clipboard.writeText(cp.dataset.copyName); cp.classList.add("ok"); cp.title="Copied"; setTimeout(()=>{ cp.classList.remove("ok"); cp.title="Copy name"; },1200); }catch{} return; }
+  if(e.target.id==="more"){ state.limit+=200; render(); return; } const row=e.target.closest(".row[data-i]"); if(!row) return;
   const id=state.shown[+row.dataset.i].p.id; state.open=state.open===id?null:id; hideTip(); render(); });
 $("#list").addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.matches(".row[data-i]")){ e.preventDefault(); e.target.click(); } });
 $("#pop").addEventListener("click",e=>{ if(e.target.id==="pop"||e.target.id==="closeSheet") $("#pop").classList.remove("on"); });
