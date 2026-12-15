@@ -110,6 +110,27 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .more{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:14px;font-weight:600;color:var(--accent)}
 .foot{color:var(--muted);font-size:12px;margin-top:10px}
+/* correlation tab */
+.tabs button{display:inline-flex;align-items:center;gap:6px}
+.tabs em{font-style:normal;font-size:11px;font-weight:800;min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:inline-grid;place-items:center;background:var(--hv);color:var(--text)}
+.tabs button[aria-pressed="true"] em{background:rgba(255,255,255,.22);color:inherit}
+.board.corr .head{display:block;padding:10px 18px}
+.cg,.pair{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(110px,1.1fr) minmax(120px,1.2fr) 80px 80px 60px 84px 80px;column-gap:8px;align-items:center}
+.pair{padding:12px 18px;row-gap:14px;border-bottom:1px solid var(--line);transition:background .15s}
+.pair:hover{background:var(--hover)}
+.pm{grid-column:1;grid-row:1/3}
+.pe{grid-column:8;grid-row:1/3}
+.cr{display:contents}
+.pair:last-child{border-bottom:0}
+.pm b{display:flex;align-items:center;gap:2px;font-size:14.5px;white-space:nowrap}
+.pm{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pm .vs{color:var(--muted);font-weight:500}
+.pm>span{font-size:12px;color:var(--muted)}
+.cr:hover .pill{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 14px 1px color-mix(in srgb,var(--glow,#7a7a9a) 75%,transparent);filter:brightness(1.12)}
+.cr .cpl b{font-size:14.5px;font-weight:700;white-space:nowrap;color:var(--text)}
+.pe{text-align:center;font-weight:800;font-size:15px;color:#4ade80;font-variant-numeric:tabular-nums}
+.pair:hover .tag{background:var(--taglit);color:var(--taglitfg);box-shadow:0 0 12px var(--tagglow)}
+@media(max-width:700px){.cg{display:none}.pair{grid-template-columns:minmax(0,1fr) 52px 52px 56px}.pm{grid-column:1/-1;grid-row:auto}.pe{grid-column:1/-1;grid-row:auto;text-align:left}.cr .colProp,.cr .c:nth-child(5){display:none}.cr>div{grid-row:auto!important}}
 /* book settings */
 .bkset{position:relative;display:inline-flex}
 .gear{border:0;background:none;color:var(--muted);padding:6px;border-radius:8px;display:grid;place-items:center;transition:color .14s,background .14s,transform .3s}
@@ -271,6 +292,7 @@ html.tide .cdot,html.tide .live .ld.on{background:#2dd4bf;box-shadow:0 0 0 3px r
   <div class="picker" id="picker"></div>
 
   <div class="filters">
+    <div class="seg tabs" id="tabs"></div>
     <select id="games" aria-label="Game"></select>
     <input id="q" type="search" placeholder="Search player or team" aria-label="Search">
     <span class="bkset"><button class="gear" id="booksBtn" aria-label="Choose which books to compare" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button><div class="bkmenu" id="booksMenu" hidden><b>Book settings</b><span>Choose which books to compare</span><div id="booksList"></div></div></span>
@@ -298,7 +320,7 @@ const store = {
   get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } },
   set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
 };
-const state = { udSport:"", mode:"num", game:"ALL", q:"", min:0, mviews:{}, vs:localStorage.getItem("eslg:vs")||"all", off:new Set(JSON.parse(localStorage.getItem("eslg:off")||"[]")), minBooks:+(localStorage.getItem("eslg:minBooks")||2), book:localStorage.getItem("eslg:book")||"pp", limit:50,
+const state = { udSport:"", mode:"num", game:"ALL", q:"", min:0, mviews:{}, cviews:[], tab:localStorage.getItem("eslg:tab")||"lines", vs:localStorage.getItem("eslg:vs")||"all", off:new Set(JSON.parse(localStorage.getItem("eslg:off")||"[]")), minBooks:+(localStorage.getItem("eslg:minBooks")||2), book:localStorage.getItem("eslg:book")||"pp", limit:50,
   books:{}, at:{}, errors:{}, props:[], loading:false, addon:null };
 
 /*PARSERS*/
@@ -600,6 +622,9 @@ function render(){
   $("#head").style.gridTemplateColumns=gt;
   $("#head").innerHTML=`<div>Player</div><div class="colProp">Prop</div><div class="c" title="${B.label}" aria-label="${B.label}">${BOOKS[state.book]?LOGO(state.book):B.label}</div><div class="c">${state.vs==="one"?LOGO(rival(state.book)):"Avg"}</div><div class="c colProp">Gap ${state.mode==="pct"?"%":""}</div><div class="c">Lean</div>`;
   const r=rows();
+  $("#tabs").innerHTML=`<button data-t="lines" aria-pressed="${state.tab!=="corr"}">Lines</button><button data-t="corr" aria-pressed="${state.tab==="corr"}">Correlation<em>${pairs(r).length}</em></button>`;
+  $(".board").classList.toggle("corr",state.tab==="corr");
+  if(state.tab==="corr") return renderCorr(r, B);
   if(!r.length){
     if(state.loading||!books.length){ // skeleton rows only while lines are still on the way
       const b=(w,h=12)=>`<i class="skb" style="width:${w}px;height:${h}px"></i>`;
@@ -636,6 +661,43 @@ function renderLive(){
   const items=LIVE.filter(x=>!state.off.has(x.id)).map(x=>{ const at=state.at[x.id], fresh=at&&Date.now()-at<20*60e3;
     return `<a href="${x.url}" target="_blank" rel="noopener" title="${fresh?"Updating":"Not updating: open this tab and leave it open"}"><i class="ld ${fresh?"on":""}"></i>${BOOKS[x.id].label}</a>`; });
   $("#liveTabs").innerHTML=items.length?items.join(""):"";
+}
+/* ---------- Correlation: two green-dot players on the same team, leaning the same way ---------- */
+function pairs(r){
+  const dots=r.filter(v=>v.consensus&&v.p.league==="CS2");
+  const byTeam=new Map();
+  for(const v of dots){ const ti=teamInfo(v.p), team=tnorm(ti.team); if(!team) continue;
+    let key=[...byTeam.keys()].find(k=>sameTeam(k.split("@")[0],team)&&Math.abs(+k.split("@")[1]-(Date.parse(v.p.start)||0))<=90*60e3);
+    if(!key){ key=`${team}@${Date.parse(v.p.start)||0}`; byTeam.set(key,[]); }
+    byTeam.get(key).push({v,team:ti.team,opp:ti.opp}); }
+  const out=[];
+  for(const list of byTeam.values()) for(let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++){
+    const a=list[i], b=list[j];
+    if(a.v.p.player===b.v.p.player||a.v.lean!==b.v.lean) continue;
+    out.push({a:a.v, b:b.v, team:a.team||b.team, opp:a.opp||b.opp, edge:+(a.v.pct+b.v.pct).toFixed(1)});
+  }
+  return out.sort((x,y)=>y.edge-x.edge);
+}
+function renderCorr(r, B){
+  const P=pairs(r); state.cviews=[];
+  const AV=state.vs==="one"?LOGO(rival(state.book)):"Avg";
+  $("#head").style.gridTemplateColumns="";
+  $("#head").innerHTML=`<div class="cg"><div>Match</div><div>Player</div><div class="colProp">Prop</div><div class="c">${LOGO(state.book)}</div><div class="c">${AV}</div><div class="c">Gap</div><div class="c">Lean</div><div class="c">Edge</div></div>`;
+  if(!P.length){ $("#list").innerHTML=`<div class="empty"><b>0 plays found</b></div>`; return; }
+  const dark=state.book==="ud"||state.book==="pl"?"#1c1400":"#fff";
+  const sub=(v,k)=>{ const i=state.cviews.push(v)-1, me=v.me, g=state.mode==="num"?fmt(v.gap):v.pct+"%";
+    const av=state.vs==="one"?`style="background:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color};--glow:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color}"`:"";
+    const R=`style="grid-row:${k+1}"`;
+    return `<div class="cr" data-cv="${i}"><div class="cpl" ${R}><b>${esc(v.p.player)}${copyBtn(v.p.player)}</b></div>
+      <div class="colProp prop" ${R}>${esc(v.p.stat)}</div>
+      <div class="c" ${R}><span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span></div>
+      <div class="c" ${R}><span class="pill avg" ${av}>${fmt(+v.avg.toFixed(1))}</span></div>
+      <div class="c" ${R}><span class="gapn">${g}</span></div>
+      <div class="c" ${R}><span class="lean ${v.lean==="OVER"?"o":"u"}">${v.lean}<i class="cdot"></i></span></div></div>`; };
+  $("#list").innerHTML=P.map(x=>`<div class="pair">
+      <div class="pm"><b>${esc(x.team)}<span class="tag">CS2</span></b><span>${x.opp?`vs ${esc(x.opp)} · `:""}${fmtTime(x.a.p.start)}</span></div>
+      ${sub(x.a,0)}${sub(x.b,1)}
+      <div class="pe">+${x.edge}%</div></div>`).join("");
 }
 function linesHTML(v){
   const p=v.p, id=state.book, list=Object.entries(p.books).sort((a,b)=>(b[0]===id)-(a[0]===id)||a[1].eff-b[1].eff);
@@ -733,6 +795,7 @@ function syncTheme(){ const v=document.documentElement.classList.contains("tide"
 $("#themeSeg").addEventListener("click",e=>{ const v=e.target.closest("button")?.dataset.v; if(!v) return;
   document.documentElement.classList.toggle("tide",v==="tide"); try{ localStorage.setItem("eslg:theme",v); }catch{} syncTheme(); });
 syncTheme();
+$("#tabs").addEventListener("click",e=>{ const t=e.target.closest("button")?.dataset.t; if(!t) return; state.tab=t; localStorage.setItem("eslg:tab",t); hideTip(); render(); });
 $("#booksBtn").addEventListener("click",e=>{ e.stopPropagation(); const m=$("#booksMenu"); m.hidden=!m.hidden; $("#booksBtn").setAttribute("aria-expanded",!m.hidden); if(!m.hidden) renderBooksMenu(); });
 $("#booksMenu").addEventListener("click",e=>e.stopPropagation());
 document.addEventListener("click",()=>{ $("#booksMenu").hidden=true; $("#booksBtn").setAttribute("aria-expanded","false"); });
@@ -744,6 +807,8 @@ $("#picker").addEventListener("click",e=>{ const b=e.target.closest("[data-b]")?
 if(window.matchMedia("(hover:hover)").matches){
   let lastTip=null;
   $("#list").addEventListener("mouseover",e=>{
+    const cv=e.target.closest(".cr[data-cv]");
+    if(cv){ if(cv!==lastTip){ lastTip=cv; showTipFor(state.cviews[+cv.dataset.cv], cv.querySelector(".pill")); } return; }
     const m=e.target.closest(".mrow[data-pid]"), row=m?null:e.target.closest(".row[data-i]"), el=m||row;
     if(!el){ if(e.target.closest(".xp")){ hideTip(); lastTip=null; } return; }
     if(el===lastTip) return; lastTip=el;
