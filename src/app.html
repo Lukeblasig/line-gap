@@ -194,6 +194,7 @@ html.tide .xpk{border-radius:999px}
 .mrow.me{background:var(--sel)}
 .mrow[data-pid]:hover{background:#1a2030;box-shadow:inset 3px 0 0 var(--accent)}
 .mrow .mn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .skd{font-size:11px;font-weight:600;color:var(--muted);margin-left:7px}
 .cp{border:0;background:none;color:var(--muted);padding:2px 4px;margin-left:4px;vertical-align:-1px;border-radius:5px;line-height:0;opacity:.7}
 .cp:hover{color:var(--text);opacity:1;background:#1f2536}
 .cp.ok{color:#4ade80;opacity:1}
@@ -675,31 +676,30 @@ function matchView(v){
   const sides={a:[],b:[],x:[]};
   // Kills / Headshots switch (same maps as the clicked line)
   const sk=s=>s.split("|")[1]||"", base=sk(p.key), kinds=/\b(kills|headshots)\b/.test(base);
-  const kind=kinds?(state.xpKind||(/headshots/.test(base)?"headshots":"kills")):null;
-  const target=kinds?base.replace(/\b(kills|headshots)\b/,kind):base;
+  const targets=kinds?["kills","headshots"].map(k=>base.replace(/\b(kills|headshots)\b/,k)):[base]; // kills and headshots, same maps
   const isMe=q=>q.player===p.player;
   for(const q of state.props){
-    if(q.league!==p.league||sk(q.key)!==target) continue;
+    if(q.league!==p.league||!targets.includes(sk(q.key))) continue;
     if(p.start&&q.start&&Math.abs(Date.parse(q.start)-t0)>90*60e3) continue;
     const ti=teamInfo(q);
     if(!isMe(q)&&!ti.names.some(n=>me.names.some(m=>sameTeam(n,m)))) continue;
     const qv=view(q,state.book)||{p:q,me:null,avg:null,lean:""};
     const qt=tnorm(ti.team), qo=tnorm(ti.opp);
     const side=isMe(q)?"a": qt&&A&&sameTeam(qt,A)?"a": qt&&Bn&&sameTeam(qt,Bn)?"b": qo&&A&&sameTeam(qo,A)?"b": qo&&Bn&&sameTeam(qo,Bn)?"a":"x";
-    if(!sides[side].some(o=>o.p.player===q.player)) sides[side].push(qv);
+    if(!sides[side].some(o=>o.p.player===q.player&&sk(o.p.key)===sk(q.key))) sides[side].push(qv);
   }
   const gapTxt=qv=>qv.avg==null||!qv.me?"–":state.mode==="num"?fmt(qv.gap):qv.pct+"%";
   const line=(qv)=>{ const q=qv.p, r=q.books[state.book];
     state.mviews[q.id]=qv;
-    return `<div class="mrow${isMe(q)?" me":""}" data-pid="${esc(q.id)}"><span class="mn">${esc(q.player)}${copyBtn(q.player)}</span>
+    return `<div class="mrow${isMe(q)?" me":""}" data-pid="${esc(q.id)}"><span class="mn">${esc(q.player)}${kinds?`<span class="skd">${/headshots/.test(sk(q.key))?"Headshots":"Kills"}</span>`:""}${copyBtn(q.player)}</span>
       <span class="mv2">${r?fmt(r.fair??r.line):"–"}</span>
       <span class="mv2 avgc">${qv.avg!=null?fmt(+qv.avg.toFixed(1)):"–"}</span>
       <span class="mv2">${gapTxt(qv)}</span>
       <span class="mv2"><span class="lean ${qv.lean==="OVER"?"o":qv.lean==="UNDER"?"u":""}">${qv.lean||"–"}${qv.consensus?`<i class="cdot" title="All ${qv.consensus.n} other books are ${qv.lean==="UNDER"?"lower":"higher"}"></i>`:""}</span></span></div>`; };
   const block=(title,list)=>list.length?`<div class="team"><h4>${esc(title)}</h4><div class="mrow mh"><span class="mn">Player</span><span class="mv2" title="${BOOKS[state.book].label}">${LOGO(state.book)}</span><span class="mv2">Avg</span><span class="mv2">Gap${state.mode==="pct"?" %":""}</span><span class="mv2">Lean</span></div>${list.map(line).join("")}</div>`:"";
-  const sortL=l=>l.sort((a,b)=>(b.gap||0)-(a.gap||0));
-  const sw=kinds?`<div class="xpk">${["kills","headshots"].map(k=>`<button data-k="${k}" aria-pressed="${k===kind}">${k==="kills"?"Kills":"Headshots"}</button>`).join("")}</div>`:"";
-  return `${sw}<div class="teams">${block(me.team||"His team",sortL(sides.a))}${block(me.opp||"Opponent",sortL(sides.b))}</div>${block("Same match, team unknown",sortL(sides.x))}`;
+  const lineOf=x=>x.me?(x.me.fair??x.me.line):(x.avg??99);
+  const sortL=l=>l.sort((a,b)=>(b.gap||0)-(a.gap||0)||lineOf(a)-lineOf(b)); // biggest gap, then lowest line
+  return `<div class="teams">${block(me.team||"His team",sortL(sides.a))}${block(me.opp||"Opponent",sortL(sides.b))}</div>${block("Same match, team unknown",sortL(sides.x))}`;
 }
 function openSheet(v){
   hideTip(); const p=v.p, h=linesHTML(v);
