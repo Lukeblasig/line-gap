@@ -18,9 +18,9 @@ TYPE    Inter, tabular numbers
 LAYOUT  header, one filter row, the board; tap a row for lines across books
 */
 :root{color-scheme:dark;
-  --bg:#0b0e17;--card:#10141f;--line:#1f2536;--hover:#151a28;--text:#eef1f8;--muted:#8c95ad;
-  --pp:#8b2bff;--ud:#f2b400;--sl:#14bfe0;--bt:#ff4d8d;--dk:#53d769;--tp:#ff8a00;
-  --gap:#10b45a;--warn:#ff8d7a;--accent:#8b2bff}
+  --bg:#111827;--card:#0b1121;--line:#212735;--hover:#111a2e;--text:#e5eeff;--muted:#8c95ad;
+  --pp:#8000ff;--ud:#f2b400;--sl:#14bfe0;--bt:#ff4d8d;--dk:#53d769;--tp:#ff8a00;
+  --gap:#10b45a;--warn:#ff8d7a;--accent:#8000ff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -52,7 +52,7 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .board{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
 .row{display:grid;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
-.head{font-size:12px;font-weight:700;color:var(--muted);padding-top:10px;padding-bottom:10px}
+.head{font-size:13px;font-weight:700;color:var(--text);padding-top:10px;padding-bottom:10px}
 .head .c{justify-content:center}
 .head button{border:0;background:none;color:inherit;font-weight:700;padding:4px}
 .body .row{cursor:pointer}
@@ -60,7 +60,7 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .who b{font-size:15px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who span{color:var(--muted);font-size:12px}
 .who .mt2{color:var(--text)}
-.tag{display:inline-block;font-size:10.5px;font-weight:700;color:#9fb2ff;background:#1b2550;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.tag{display:inline-block;font-size:11px;font-weight:600;color:#2f63e6;background:#0f1d45;border-radius:999px;padding:1px 9px;margin-left:8px;vertical-align:2px}
 .prop{font-size:13.5px;font-weight:600}
 .c{display:flex;flex-direction:column;align-items:center;position:relative}
 .pill{min-width:44px;height:28px;padding:0 9px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
@@ -86,7 +86,7 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .bkbtn .nm small{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:4px}
 .bkbtn .ct{margin-left:auto;text-align:right;font-size:20px;font-weight:800;color:var(--gap);line-height:1.1}
 .bkbtn .ct small{display:block;font-size:10px;letter-spacing:.5px;color:var(--muted);font-weight:700}
-.pill.avg{background:#3445c9;color:#fff}
+.pill.avg{background:linear-gradient(90deg,#2251c2,#6d30c1);color:#fff}
 .lean{font-weight:800;font-size:13px;letter-spacing:.3px}
 .lean.o{color:#4ade80}.lean.u{color:#f87171}
 .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18);margin-right:7px;vertical-align:1px;font-style:normal}
@@ -120,7 +120,7 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .sheet .close{margin-top:12px;width:100%}
 .sheet{max-height:calc(100vh - 32px);overflow:auto;width:420px}
 .sheet h4.mt{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
-.xp{background:#0d111b;border-bottom:1px solid var(--line);padding:14px 18px 16px}
+.xp{background:#080d1a;border-bottom:1px solid var(--line);padding:14px 18px 16px}
 .row[aria-expanded="true"]{background:var(--hover)}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .team{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 8px}
