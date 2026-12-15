@@ -146,6 +146,7 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .xp>.team{margin-top:14px}
 @media(max-width:700px){.teams{grid-template-columns:1fr}.xp{padding:12px}}
 .mrow{display:grid;grid-template-columns:1fr 70px 52px 52px 62px;align-items:center;padding:6px 8px;border-radius:7px;font-size:14px}
+.mrow.mh .logo{width:18px;height:18px;font-size:9px;vertical-align:middle}
 .mrow.mh{font-size:11px;color:var(--muted);font-weight:700;padding-top:0}
 .mrow.me{background:#1d2233}
 .mrow[data-pid]:hover{background:#1a2030;box-shadow:inset 3px 0 0 var(--accent)}
@@ -532,7 +533,7 @@ function render(){
   // table
   const gt=cols(), B=BOOKS[state.book]||{label:"",color:"#555"};
   $("#head").style.gridTemplateColumns=gt;
-  $("#head").innerHTML=`<div>Player</div><div class="colProp">Prop</div><div class="c">${B.label}</div><div class="c">Avg</div><div class="c colProp">Gap ${state.mode==="pct"?"%":""}</div><div class="c">Lean</div>`;
+  $("#head").innerHTML=`<div>Player</div><div class="colProp">Prop</div><div class="c" title="${B.label}" aria-label="${B.label}">${BOOKS[state.book]?LOGO(state.book):B.label}</div><div class="c">Avg</div><div class="c colProp">Gap ${state.mode==="pct"?"%":""}</div><div class="c">Lean</div>`;
   const r=rows();
   if(!r.length){
     $("#list").innerHTML=`<div class="empty">${state.loading?'<span class="spin"></span>Loading lines… this can take up to 30 seconds.':!books.length?"Waiting on lines.":"No edges right now. Try “All” books or lower the min gap."}</div>`;
@@ -612,7 +613,7 @@ function matchView(v){
       <span class="mv2 avgc">${qv.avg!=null?fmt(+qv.avg.toFixed(1)):"–"}</span>
       <span class="mv2">${gapTxt(qv)}</span>
       <span class="mv2 lean ${qv.lean==="OVER"?"o":qv.lean==="UNDER"?"u":""}">${qv.lean||"–"}</span></div>`; };
-  const block=(title,list)=>list.length?`<div class="team"><h4>${esc(title)}</h4><div class="mrow mh"><span class="mn">Player</span><span class="mv2">${BOOKS[state.book].label}</span><span class="mv2">Avg</span><span class="mv2">Gap${state.mode==="pct"?" %":""}</span><span class="mv2">Lean</span></div>${list.map(line).join("")}</div>`:"";
+  const block=(title,list)=>list.length?`<div class="team"><h4>${esc(title)}</h4><div class="mrow mh"><span class="mn">Player</span><span class="mv2" title="${BOOKS[state.book].label}">${LOGO(state.book)}</span><span class="mv2">Avg</span><span class="mv2">Gap${state.mode==="pct"?" %":""}</span><span class="mv2">Lean</span></div>${list.map(line).join("")}</div>`:"";
   const sortL=l=>l.sort((a,b)=>(b.gap||0)-(a.gap||0));
   return `<div class="teams">${block(me.team||"His team",sortL(sides.a))}${block(me.opp||"Opponent",sortL(sides.b))}</div>${block("Same match, team unknown",sortL(sides.x))}`;
 }
