@@ -627,7 +627,7 @@ const LIVE=[{id:"bt",url:"https://apps.betr.app/picks/home/CSGO"},{id:"pl",url:"
 function renderLive(){
   const items=LIVE.filter(x=>!state.off.has(x.id)).map(x=>{ const at=state.at[x.id], fresh=at&&Date.now()-at<20*60e3;
     return `<a href="${x.url}" target="_blank" rel="noopener" title="${fresh?"Updating":"Not updating: open this tab and leave it open"}"><i class="ld ${fresh?"on":""}"></i>${BOOKS[x.id].label}</a>`; });
-  $("#liveTabs").innerHTML=items.length?items.join("")+`<button id="openLive" title="Opens Betr and ParlayPlay in new tabs">Open both</button>`:"";
+  $("#liveTabs").innerHTML=items.length?items.join(""):"";
 }
 function linesHTML(v){
   const p=v.p, id=state.book, list=Object.entries(p.books).sort((a,b)=>(b[0]===id)-(a[0]===id)||a[1].eff-b[1].eff);
