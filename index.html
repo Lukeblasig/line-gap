@@ -47,6 +47,14 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .seg button{border:0;background:var(--card);height:36px;min-width:40px;padding:0 12px;font-weight:700;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
 .upd{color:var(--muted);font-size:12px;width:100%;text-align:right}
+.live{width:100%;display:flex;justify-content:flex-end;align-items:center;gap:10px;font-size:12px}
+.live a{color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:5px;padding:2px 6px;border-radius:6px;transition:color .14s,background .14s}
+.live a:hover{color:var(--text);background:#18203a}
+.live .ld{width:7px;height:7px;border-radius:50%;background:#64748b;font-style:normal}
+.live .ld.on{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.live button{border:1px solid var(--line);background:var(--card);color:var(--text);font-size:12px;font-weight:600;padding:3px 9px;border-radius:7px;transition:border-color .14s,background .14s,transform .14s}
+.live button:hover{border-color:#3a4566;background:#18203a;transform:translateY(-1px)}
+@media(max-width:700px){.live{justify-content:flex-start}}
 .banner{border:1px solid #5a2a2a;background:#2a1517;color:#ffd0c8;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px}
 .banner.info{border-color:var(--line);background:var(--card);color:var(--muted)}
 .banner a{color:inherit;font-weight:700}
@@ -213,6 +221,7 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
       <button class="btn primary" id="refresh">Refresh</button>
       <button class="btn" id="settingsBtn">Settings</button>
       <div class="upd" id="updated"></div>
+      <div class="live" id="liveTabs"></div>
     </div>
   </header>
 
@@ -688,6 +697,7 @@ function render(){
   $("#banners").innerHTML=bn.map(t=>`<div class="banner${t.includes("data-info")?" info":""}">${t}</div>`).join("");
   const last=Math.max(0,...Object.values(state.at).filter(Boolean));
   if(!busy) $("#updated").textContent = last?`Updated ${ago(last)}`:"";
+  renderLive();
   document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===state.mode));
   document.querySelectorAll("#minBooks button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v===state.minBooks));
   // book picker
@@ -742,6 +752,13 @@ function render(){
 const moreObs=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ moreObs.disconnect(); setTimeout(()=>{ state.limit+=50; render(); },250); } },{rootMargin:"150px"});
 const matchName=m=>String(m||"").replace(/\s+maps?\s*\d+(\s*[-+]\s*\d+)?\b/ig,"").trim(); // the prop column already says which maps
 const copyBtn=n=>`<button class="cp" data-copy-name="${esc(n)}" title="Copy name" aria-label="Copy ${esc(n)}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>`;
+// Betr and ParlayPlay only update while their tab is open (the add-on reads them off the page)
+const LIVE=[{id:"bt",url:"https://apps.betr.app/picks/home/CSGO"},{id:"pl",url:"https://parlayplay.io/?board=1"}];
+function renderLive(){
+  const items=LIVE.filter(x=>!state.off.has(x.id)).map(x=>{ const at=state.at[x.id], fresh=at&&Date.now()-at<20*60e3;
+    return `<a href="${x.url}" target="_blank" rel="noopener" title="${fresh?"Updating":"Not updating: open this tab and leave it open"}"><i class="ld ${fresh?"on":""}"></i>${BOOKS[x.id].label}</a>`; });
+  $("#liveTabs").innerHTML=items.length?items.join("")+`<button id="openLive" title="Opens Betr and ParlayPlay in new tabs">Open both</button>`:"";
+}
 function linesHTML(v){
   const p=v.p, id=state.book, list=Object.entries(p.books).sort((a,b)=>(b[0]===id)-(a[0]===id)||a[1].eff-b[1].eff);
   const op=OPENS[`${p.id}|${id}`];
@@ -824,6 +841,10 @@ function renderBooksMenu(){
   $("#booksList").innerHTML=BOOK_IDS.map(id=>{ const n=(state.books[id]||[]).length;
     return `<label class="bkrow"><input type="checkbox" data-book="${id}" ${state.off.has(id)?"":"checked"}>${LOGO(id)}<span class="bkn">${BOOKS[id].label}</span><em>${n?n+" lines":"no lines"}</em></label>`; }).join("");
 }
+$("#liveTabs").addEventListener("click",e=>{ if(e.target.id!=="openLive") return;
+  const urls=LIVE.filter(x=>!state.off.has(x.id)).map(x=>x.url);
+  const blocked=urls.map(u=>window.open(u,"_blank","noopener")).some(w=>w===null)&&false;
+  e.target.textContent="Opened"; setTimeout(()=>{ e.target.textContent="Open both"; },1500); });
 $("#booksBtn").addEventListener("click",e=>{ e.stopPropagation(); const m=$("#booksMenu"); m.hidden=!m.hidden; $("#booksBtn").setAttribute("aria-expanded",!m.hidden); if(!m.hidden) renderBooksMenu(); });
 $("#booksMenu").addEventListener("click",e=>e.stopPropagation());
 document.addEventListener("click",()=>{ $("#booksMenu").hidden=true; $("#booksBtn").setAttribute("aria-expanded","false"); });
