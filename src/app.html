@@ -686,7 +686,8 @@ function matchView(v){
     const qv=view(q,state.book)||{p:q,me:null,avg:null,lean:""};
     const qt=tnorm(ti.team), qo=tnorm(ti.opp);
     const side=isMe(q)?"a": qt&&A&&sameTeam(qt,A)?"a": qt&&Bn&&sameTeam(qt,Bn)?"b": qo&&A&&sameTeam(qo,A)?"b": qo&&Bn&&sameTeam(qo,Bn)?"a":"x";
-    if(!sides[side].some(o=>o.p.player===q.player&&sk(o.p.key)===sk(q.key))) sides[side].push(qv);
+    if(!qv.lean&&!isMe(q)) continue; // no gap, not shown
+    if(side!=="x"&&!sides[side].some(o=>o.p.player===q.player&&sk(o.p.key)===sk(q.key))) sides[side].push(qv);
   }
   const gapTxt=qv=>qv.avg==null||!qv.me?"–":state.mode==="num"?fmt(qv.gap):qv.pct+"%";
   const line=(qv)=>{ const q=qv.p, r=q.books[state.book];
@@ -699,7 +700,7 @@ function matchView(v){
   const block=(title,list)=>list.length?`<div class="team"><h4>${esc(title)}</h4><div class="mrow mh"><span class="mn">Player</span><span class="mv2" title="${BOOKS[state.book].label}">${LOGO(state.book)}</span><span class="mv2">Avg</span><span class="mv2">Gap${state.mode==="pct"?" %":""}</span><span class="mv2">Lean</span></div>${list.map(line).join("")}</div>`:"";
   const lineOf=x=>x.me?(x.me.fair??x.me.line):(x.avg??99);
   const sortL=l=>l.sort((a,b)=>(b.gap||0)-(a.gap||0)||lineOf(a)-lineOf(b)); // biggest gap, then lowest line
-  return `<div class="teams">${block(me.team||"His team",sortL(sides.a))}${block(me.opp||"Opponent",sortL(sides.b))}</div>${block("Same match, team unknown",sortL(sides.x))}`;
+  return `<div class="teams">${block(me.team||"His team",sortL(sides.a))}${block(me.opp||"Opponent",sortL(sides.b))}</div>`;
 }
 function openSheet(v){
   hideTip(); const p=v.p, h=linesHTML(v);
