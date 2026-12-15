@@ -841,7 +841,7 @@ function matchView(v){
     const qv=view(q,state.book)||{p:q,me:null,avg:null,lean:""};
     const qt=tnorm(ti.team), qo=tnorm(ti.opp);
     const side=isMe(q)?"a": qt&&A&&sameTeam(qt,A)?"a": qt&&Bn&&sameTeam(qt,Bn)?"b": qo&&A&&sameTeam(qo,A)?"b": qo&&Bn&&sameTeam(qo,Bn)?"a":"x";
-    if(!qv.lean&&!isMe(q)) continue; // no gap, not shown
+    if(!qv.lean&&q!==p) continue; // no gap, not shown
     if(side!=="x"&&!sides[side].some(o=>o.p.player===q.player&&sk(o.p.key)===sk(q.key))) sides[side].push(qv);
   }
   const gapTxt=qv=>qv.avg==null||!qv.me?"–":state.mode==="num"?fmt(qv.gap):qv.pct+"%";
