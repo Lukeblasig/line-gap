@@ -448,7 +448,8 @@ const fmtTime=s=>{ if(!s) return ""; const d=new Date(s); return isNaN(d)?"":d.t
 const ago=t=>{ if(!t) return ""; const m=Math.round((Date.now()-t)/60000); return m<1?"just now":m<60?`${m}m ago`:`${Math.round(m/60)}h ago`; };
 const BOOK_SITE={pp:"prizepicks.com",ud:"underdogfantasy.com",sl:"sleeper.com",bt:"betr.app",dk:"pick6.draftkings.com",tp:"thunderpick.io",gp:"getpicks.app"};
 // Each book's own site icon; falls back to the letter if it can't load
-const LOGO=id=>`<span class="logo" style="background:${BOOKS[id].color}" title="${BOOKS[id].label}">${BOOK_SITE[id]?`<img src="https://www.google.com/s2/favicons?domain=${BOOK_SITE[id]}&sz=128" alt="" loading="lazy" onerror="this.remove()">`:""}<b>${BOOKS[id].short}</b></span>`;
+const LOGO_BG={bt:"#000"}; // Betr's logo is a purple bolt on a clear background: show it on black, not pink
+const LOGO=id=>`<span class="logo" style="background:${LOGO_BG[id]||BOOKS[id].color}" title="${BOOKS[id].label}">${BOOK_SITE[id]?`<img src="https://www.google.com/s2/favicons?domain=${BOOK_SITE[id]}&sz=128" alt="" loading="lazy" onerror="this.remove()">`:""}<b>${BOOKS[id].short}</b></span>`;
 
 function activeBooks(){ return BOOK_IDS.filter(id=>(state.books[id]||[]).length); }
 function cols(){ return window.matchMedia("(max-width:700px)").matches
