@@ -531,7 +531,8 @@ let VCACHE={}; // each book's rows, worked out once per data load
 const rival=id=>id==="ud"?"pp":"ud";
 function bookRows(id){ return VCACHE[id]||(VCACHE[id]=state.props.map(p=>view(p,id)).filter(Boolean)); }
 function rows(){
-  let r=bookRows(state.book).filter(v=>v.lean);
+  const need=+state.vs||0; // 3+ / 4+: the line is up at that many books, this one included
+  let r=bookRows(state.book).filter(v=>v.lean&&v.p.n>=need);
   if(state.game!=="ALL") r=r.filter(v=>v.p.league===state.game);
   if(state.q){ const q=state.q.toLowerCase(); r=r.filter(v=>(v.p.player||"").toLowerCase().includes(q)||(v.p.match||"").toLowerCase().includes(q)); }
   if(state.min>0) r=r.filter(v=>(state.mode==="num"?v.gap:v.pct)>=state.min);
@@ -556,7 +557,7 @@ function render(){
   renderLive();
   document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===state.mode));
   const rv=rival(state.book);
-  $("#vsSeg").innerHTML=`<button data-v="all" aria-pressed="${state.vs!=="one"}">All</button><button data-v="one" aria-pressed="${state.vs==="one"}" title="${BOOKS[rv].label} only" aria-label="${BOOKS[rv].label} only" ${state.off.has(rv)||!(state.books[rv]||[]).length?"disabled":""}>${LOGO(rv)}</button>`;
+  $("#vsSeg").innerHTML=`${["all","3","4"].map(v=>`<button data-v="${v}" aria-pressed="${state.vs===v}" ${v!=="all"?`title="On ${v}+ books"`:""}>${v==="all"?"All":v+"+"}</button>`).join("")}<button data-v="one" aria-pressed="${state.vs==="one"}" title="${BOOKS[rv].label} only" aria-label="${BOOKS[rv].label} only" ${state.off.has(rv)||!(state.books[rv]||[]).length?"disabled":""}>${LOGO(rv)}</button>`;
   // book picker
   if(books.length&&!books.includes(state.book)) state.book=books[0];
   $("#picker").innerHTML=books.map(id=>{
@@ -567,7 +568,7 @@ function render(){
     return `<button class="bkbtn on" data-b="${id}" aria-pressed="true" style="--c:${B.color}">${LOGO(id)}<span class="nm">${B.label}<small>${all.length} lines</small></span><span class="ct">${edge}<small>WITH AN EDGE</small></span></button>`;
   }).join("");
   // game chips
-  const counts={}; for(const v of bookRows(state.book)) if(v.lean) counts[v.p.league]=(counts[v.p.league]||0)+1;
+  const counts={}; for(const v of bookRows(state.book)) if(v.lean&&v.p.n>=(+state.vs||0)) counts[v.p.league]=(counts[v.p.league]||0)+1;
   const games=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
   if(state.game!=="ALL"&&!games.includes(state.game)) state.game="ALL";
   const total=Object.values(counts).reduce((a,b)=>a+b,0);
@@ -708,7 +709,7 @@ document.addEventListener("click",()=>{ $("#booksMenu").hidden=true; $("#booksBt
 $("#booksList").addEventListener("change",e=>{ const id=e.target.dataset.book; if(!id) return;
   if(e.target.checked) state.off.delete(id); else state.off.add(id);
   store.set("eslg:off",[...state.off]); compute(); render(); renderBooksMenu(); });
-$("#vsSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.disabled) return; state.vs=b.dataset.v; localStorage.setItem("eslg:vs",state.vs); VCACHE={}; state.limit=50; render(); });
+$("#vsSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b||b.disabled) return; const wasOne=state.vs==="one"; state.vs=b.dataset.v; localStorage.setItem("eslg:vs",state.vs); if(wasOne!==(state.vs==="one")) VCACHE={}; state.limit=50; render(); });
 $("#picker").addEventListener("click",e=>{ const b=e.target.closest("[data-b]")?.dataset.b; if(b){ state.book=b; localStorage.setItem("eslg:book",b); state.limit=50; render(); } });
 if(window.matchMedia("(hover:hover)").matches){
   let lastTip=null;
