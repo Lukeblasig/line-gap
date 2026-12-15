@@ -104,7 +104,9 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .bkbtn .nm small{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:4px}
 .bkbtn .ct{margin-left:auto;text-align:right;font-size:20px;font-weight:800;color:var(--gap);line-height:1.1}
 .bkbtn .ct small{display:block;font-size:10px;letter-spacing:.5px;color:var(--muted);font-weight:700}
-.pill.avg{background:linear-gradient(90deg,#2251c2,#6d30c1);color:#fff}
+.pill.avg{background:linear-gradient(90deg,#2251c2,#6d30c1);color:#fff;--glow:#4a3fd8}
+.body .pill{transition:box-shadow .18s ease,filter .18s ease}
+.row:hover .pill,.row[aria-expanded="true"] .pill{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 14px 1px color-mix(in srgb,var(--glow,#7a7a9a) 75%,transparent);filter:brightness(1.12)}
 .lean{font-weight:800;font-size:13px;letter-spacing:.3px}
 .lean.o{color:#4ade80}.lean.u{color:#f87171}
 .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18);margin-right:7px;vertical-align:1px;font-style:normal}
@@ -310,7 +312,7 @@ function makeProp(b){
 function compute(){
   const rows=[];
   for(const id of BOOK_IDS) for(const r of state.books[id]||[]){ if(!r.name) continue; const p=prep(r,id); if(p) rows.push(p); }
-  state.props=group(rows);
+  state.props=group(rows); VCACHE={};
   trackOpens();
 }
 
@@ -488,7 +490,8 @@ function view(p, id){
     if(hi-lo<=0.5&&Math.abs(diff)>=Math.max(0.75,avg*0.04)) consensus={n:others.length, at:+avg.toFixed(1)}; }
   return { p, me, avg, gap:Math.abs(diff), pct: avg? +(Math.abs(diff)/avg*100).toFixed(1):0, lean, consensus };
 }
-function bookRows(id){ return state.props.map(p=>view(p,id)).filter(Boolean); }
+let VCACHE={}; // each book's rows, worked out once per data load
+function bookRows(id){ return VCACHE[id]||(VCACHE[id]=state.props.map(p=>view(p,id)).filter(Boolean)); }
 function rows(){
   let r=bookRows(state.book).filter(v=>v.lean&&v.p.n>=state.minBooks);
   if(state.game!=="ALL") r=r.filter(v=>v.p.league===state.game);
@@ -546,7 +549,7 @@ function render(){
     return `<div class="row" style="grid-template-columns:${gt}" data-i="${i}" tabindex="0" role="button" aria-expanded="${state.open===p.id}">
       <div class="who"><b>${esc(p.player)}<span class="tag">${esc(GAME_NAMES[p.league]||p.league)}</span>${copyBtn(p.player)}</b><span class="mt2">${esc(matchName(p.match))}${p.match&&p.start?" · ":""}${fmtTime(p.start)}</span><span class="prop">${esc(p.stat)}</span></div>
       <div class="prop colProp">${esc(p.stat)}</div>
-      <div class="c">${arw}<span class="pill" style="background:${B.color};color:${dark}">${fmt(me.fair??me.line)}</span>${me.fair!=null?`<span class="sub2">line ${fmt(me.line)}</span>`:""}</div>
+      <div class="c">${arw}<span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span>${me.fair!=null?`<span class="sub2">line ${fmt(me.line)}</span>`:""}</div>
       <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg">${fmt(+v.avg.toFixed(1))}</span><span class="sub2">${p.n-1} book${p.n>2?"s":""}</span>`}</div>
       <div class="c colProp"><span class="gapn">${g||'<span class="dash">–</span>'}</span></div>
       <div class="c">${v.lean?`<span class="lean ${v.lean==="OVER"?"o":"u"}">${v.consensus?`<i class="cdot" title="${v.consensus.n} books agree at ${fmt(v.consensus.at)}. ${B.label} is at ${fmt(me.fair??me.line)}."></i>`:""}${v.lean}</span>`:'<span class="dash">–</span>'}${v.lean?`<span class="sub2" style="position:static">${g}</span>`.replace('class="sub2"','class="sub2 mob"'):""}</div>
