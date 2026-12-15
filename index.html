@@ -116,11 +116,14 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .tabs em{font-style:normal;font-size:11px;font-weight:800;min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:inline-grid;place-items:center;background:var(--hv);color:var(--text)}
 .tabs button[aria-pressed="true"] em{background:rgba(255,255,255,.22);color:inherit}
 .board.corr .head{display:block;padding:10px 18px}
-.cg,.pair{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(110px,1.1fr) minmax(120px,1.2fr) 80px 80px 60px 84px 80px;column-gap:8px;align-items:center}
+.cg,.pair{display:grid;grid-template-columns:minmax(140px,1.2fr) minmax(100px,1fr) minmax(120px,1.2fr) 74px 74px 56px 80px 64px 70px 72px;column-gap:8px;align-items:center}
 .pair{padding:12px 18px;row-gap:14px;border-bottom:1px solid var(--line);transition:background .15s}
 .pair:hover{background:var(--hover)}
 .pm{grid-column:1;grid-row:1/3}
-.pe{grid-column:8;grid-row:1/3}
+.pp{grid-column:9;grid-row:1/3;text-align:center;font-weight:800;font-size:15px;color:#4ade80;font-variant-numeric:tabular-nums}
+.pe{grid-column:10;grid-row:1/3}
+.pe.neg{color:#f87171}
+.hit{font-weight:700;font-size:13.5px;color:#4ade80;font-variant-numeric:tabular-nums}
 .cr{display:contents}
 .pair:last-child{border-bottom:0}
 .pm b{display:flex;align-items:center;gap:2px;font-size:14.5px;white-space:nowrap}
@@ -131,7 +134,7 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .cr .cpl b{font-size:14.5px;font-weight:700;white-space:nowrap;color:var(--text)}
 .pe{text-align:center;font-weight:800;font-size:15px;color:#4ade80;font-variant-numeric:tabular-nums}
 .pair:hover .tag{background:var(--taglit);color:var(--taglitfg);box-shadow:0 0 12px var(--tagglow)}
-@media(max-width:700px){.cg{display:none}.pair{grid-template-columns:minmax(0,1fr) 52px 52px 56px}.pm{grid-column:1/-1;grid-row:auto}.pe{grid-column:1/-1;grid-row:auto;text-align:left}.cr .colProp,.cr .c:nth-child(5){display:none}.cr>div{grid-row:auto!important}}
+@media(max-width:700px){.cg{display:none}.pair{grid-template-columns:minmax(0,1fr) 52px 52px 56px}.pm{grid-column:1/-1;grid-row:auto}.pe,.pp{grid-column:auto;grid-row:auto;text-align:left}.cr .c:nth-child(7){display:none}.cr .colProp,.cr .c:nth-child(5){display:none}.cr>div{grid-row:auto!important}}
 /* book settings */
 .bkset{position:relative;display:inline-flex;margin-left:auto}
 .gear{border:0;background:none;color:var(--muted);padding:6px;border-radius:8px;display:grid;place-items:center;transition:color .14s,background .14s,transform .3s}
@@ -818,6 +821,20 @@ function renderLive(){
   $("#liveTabs").innerHTML=items.length?items.join(""):"";
 }
 /* ---------- Correlation: two green-dot players on the same team, leaning the same way ---------- */
+// Odds: each leg's chance to hit, and both together (teammates move together)
+const Phi=z=>{ const t=1/(1+0.2316419*Math.abs(z)), d=0.3989423*Math.exp(-z*z/2), p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274)))); return z>0?1-p:p; };
+function bvn(a,b,r){ // P(Z1<a, Z2<b), correlation r
+  const n=240, lo=-8, h=(a-lo)/n, s=Math.sqrt(1-r*r); let sum=0;
+  for(let i=0;i<=n;i++){ const x=lo+i*h, f=Math.exp(-x*x/2)/2.5066283*Phi((b-r*x)/s); sum+=f*(i===0||i===n?1:i%2?4:2); }
+  return sum*h/3; }
+const isHS=v=>/headshot/i.test(v.p.key);
+function legZ(v){ // z such that P(this lean hits) = Phi(z)
+  const L=v.me.line, mu=v.avg, sd=(isHS(v)?1.25:1.2)*Math.sqrt(Math.max(mu,1));
+  const half=Math.abs(L%1-0.5)<1e-9;
+  return v.lean==="UNDER" ? ((half?L:L-0.5)-mu)/sd : (mu-(half?L:L+0.5))/sd; }
+const legP=v=>Phi(legZ(v));
+function pairOdds(a,b){ const rho=isHS(a)&&isHS(b)?0.25:isHS(a)||isHS(b)?0.22:0.3;
+  const p=bvn(legZ(a),legZ(b),rho); return { p, ev:3*p-1 }; } // 2-pick power pays 3x
 function pairs(r){
   const dots=r.filter(v=>v.consensus&&v.p.league==="CS2");
   const byTeam=new Map();
@@ -829,15 +846,16 @@ function pairs(r){
   for(const list of byTeam.values()) for(let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++){
     const a=list[i], b=list[j];
     if(a.v.p.player===b.v.p.player||a.v.lean!==b.v.lean) continue;
-    out.push({a:a.v, b:b.v, team:a.team||b.team, opp:a.opp||b.opp, edge:+(a.v.pct+b.v.pct).toFixed(1)});
+    const o=pairOdds(a.v,b.v);
+    out.push({a:a.v, b:b.v, team:a.team||b.team, opp:a.opp||b.opp, p:o.p, ev:o.ev});
   }
-  return out.sort((x,y)=>y.edge-x.edge);
+  return out.sort((x,y)=>y.ev-x.ev);
 }
 function renderCorr(r, B){
   const P=pairs(r); state.cviews=[];
   const AV=state.vs==="one"?LOGO(rival(state.book)):"Avg";
   $("#head").style.gridTemplateColumns="";
-  $("#head").innerHTML=`<div class="cg"><div>Match</div><div>Player</div><div class="colProp">Prop</div><div class="c">${LOGO(state.book)}</div><div class="c">${AV}</div><div class="c">Gap</div><div class="c">Lean</div><div class="c">Edge</div></div>`;
+  $("#head").innerHTML=`<div class="cg"><div>Match</div><div>Player</div><div class="colProp">Prop</div><div class="c">${LOGO(state.book)}</div><div class="c">${AV}</div><div class="c">Gap</div><div class="c">Lean</div><div class="c">Hit</div><div class="c">Pair</div><div class="c">EV</div></div>`;
   if(!P.length){ $("#list").innerHTML=`<div class="empty"><b>0 plays found</b></div>`; return; }
   const dark=state.book==="ud"||state.book==="pl"?"#1c1400":"#fff";
   const sub=(v,k)=>{ const i=state.cviews.push(v)-1, me=v.me, g=state.mode==="num"?fmt(v.gap):v.pct+"%";
@@ -848,11 +866,13 @@ function renderCorr(r, B){
       <div class="c" ${R}><span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span></div>
       <div class="c" ${R}><span class="pill avg" ${av}>${fmt(+v.avg.toFixed(1))}</span></div>
       <div class="c" ${R}><span class="gapn">${g}</span></div>
-      <div class="c" ${R}><span class="lean ${v.lean==="OVER"?"o":"u"}">${v.lean}<i class="cdot"></i></span></div></div>`; };
+      <div class="c" ${R}><span class="lean ${v.lean==="OVER"?"o":"u"}">${v.lean}<i class="cdot"></i></span></div>
+      <div class="c" ${R}><span class="hit">${(legP(v)*100).toFixed(1)}%</span></div></div>`; };
   $("#list").innerHTML=P.map(x=>`<div class="pair">
       <div class="pm"><b>${esc(x.team)}<span class="tag">CS2</span></b><span>${x.opp?`vs ${esc(x.opp)} · `:""}${fmtTime(x.a.p.start)}</span></div>
       ${sub(x.a,0)}${sub(x.b,1)}
-      <div class="pe">+${x.edge}%</div></div>`).join("");
+      <div class="pp" title="Chance both hit">${(x.p*100).toFixed(1)}%</div>
+      <div class="pe ${x.ev<0?"neg":""}" title="Expected value of a 2-pick at 3x">${x.ev>=0?"+":""}${(x.ev*100).toFixed(1)}%</div></div>`).join("");
 }
 function linesHTML(v){
   const p=v.p, id=state.book, list=Object.entries(p.books).sort((a,b)=>(b[0]===id)-(a[0]===id)||a[1].eff-b[1].eff);
