@@ -57,11 +57,11 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .live button{border:1px solid var(--line);background:var(--card);color:var(--text);font-size:12px;font-weight:600;padding:3px 9px;border-radius:7px;transition:border-color .14s,background .14s,transform .14s}
 .live button:hover{border-color:#3a4566;background:#18203a;transform:translateY(-1px)}
 @media(max-width:700px){.meta{justify-content:flex-start}}
-.shelf{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px 3px 3px 10px}
+.shelf{margin-left:auto;display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
 .shelf>span{font-size:12px;font-weight:600;color:var(--muted)}
 .shelf .seg{border:0}
 .shelf .seg button{display:inline-flex;align-items:center;gap:6px;border-radius:7px}
-.shelf .seg button .logo{width:18px;height:18px;font-size:9px}
+.shelf .seg button .logo{width:20px;height:20px;font-size:9px}
 .shelf .seg button[disabled]{opacity:.4;cursor:not-allowed}
 
 .banner{border:1px solid #5a2a2a;background:#2a1517;color:#ffd0c8;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px}
@@ -223,7 +223,6 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
   <header>
     <div>
       <h1>Esports Line Gap</h1>
-      <div class="sub">Pick a book to see its lines against the average of every other book. Hover a row for all lines.</div>
     </div>
     <div class="hbtns">
       <div class="hrow"><div class="seg" id="mode"><button data-v="num" aria-pressed="true" title="Gap in points">#</button><button data-v="pct" aria-pressed="false" title="Gap in percent">%</button></div>
@@ -259,14 +258,13 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
     <select id="games" aria-label="Game"></select>
     <input id="q" type="search" placeholder="Search player or team" aria-label="Search">
     <span class="bkset"><button class="gear" id="booksBtn" aria-label="Choose which books to compare" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button><div class="bkmenu" id="booksMenu" hidden><b>Book settings</b><span>Choose which books to compare</span><div id="booksList"></div></div></span>
-    <div class="shelf"><span>Compare to</span><div class="seg" id="vsSeg"></div></div>
+    <div class="shelf"><div class="seg" id="vsSeg"></div></div>
   </div>
 
   <div class="board">
     <div class="row head" id="head"></div>
     <div class="body" id="list"></div>
   </div>
-  <div class="foot"><i class="cdot"></i>= 2+ other books agree on a line and this book is clearly off. Avg = the average line at every other book. Lines with odds are devigged first. ▲ = this book only offers the over.</div>
 </div>
 
 <div class="tip" id="tip"></div>
@@ -713,7 +711,7 @@ function render(){
   renderLive();
   document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===state.mode));
   const rv=rival(state.book);
-  $("#vsSeg").innerHTML=`<button data-v="all" aria-pressed="${state.vs!=="one"}">All books</button><button data-v="one" aria-pressed="${state.vs==="one"}" ${state.off.has(rv)||!(state.books[rv]||[]).length?"disabled":""}>${LOGO(rv)}${BOOKS[rv].label}</button>`;
+  $("#vsSeg").innerHTML=`<button data-v="all" aria-pressed="${state.vs!=="one"}">All</button><button data-v="one" aria-pressed="${state.vs==="one"}" title="${BOOKS[rv].label} only" aria-label="${BOOKS[rv].label} only" ${state.off.has(rv)||!(state.books[rv]||[]).length?"disabled":""}>${LOGO(rv)}</button>`;
   // book picker
   if(books.length&&!books.includes(state.book)) state.book=books[0];
   $("#picker").innerHTML=books.map(id=>{
