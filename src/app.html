@@ -134,6 +134,47 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .pe{text-align:center;font-weight:800;font-size:15px;color:#4ade80;font-variant-numeric:tabular-nums}
 .pair:hover .tag{background:var(--taglit);color:var(--taglitfg);box-shadow:0 0 12px var(--tagglow)}
 @media(max-width:700px){.cg{display:none}.pair{grid-template-columns:minmax(0,1fr) 52px 52px 56px}.pm{grid-column:1/-1;grid-row:auto}.pe,.pp{grid-column:auto;grid-row:auto;text-align:left}.cr .c:nth-child(7){display:none}.cr .colProp,.cr .c:nth-child(5){display:none}.cr>div{grid-row:auto!important}}
+/* History tab */
+.board.hist .head{display:none}
+.ph{display:grid;grid-template-columns:330px minmax(0,1fr);min-height:520px}
+.phs{border-right:1px solid var(--line);max-height:78vh;overflow:auto}
+.pht{display:flex;justify-content:flex-end;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
+.ut{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}
+.ut [data-v]{display:inline-grid;place-items:center;color:var(--muted);font-weight:800;font-size:12px;min-width:36px;padding:0 8px;height:24px;border-radius:999px;cursor:pointer;user-select:none;transition:background .14s,color .14s}
+.ut [data-v].on{background:var(--accent);color:var(--onacc)}
+.r2{display:grid;grid-template-columns:22px minmax(0,1fr) auto;grid-template-rows:auto 6px;column-gap:10px;row-gap:6px;align-items:center;padding:11px 14px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);cursor:pointer;transition:background .15s}
+.r2:hover{background:var(--hover)}
+.r2.on{background:var(--hover);box-shadow:inset 3px 0 0 var(--accent)}
+.rk{font-style:normal;color:var(--muted);font-weight:800;font-size:13px;grid-row:1/3}
+.nm{display:flex;flex-direction:column;min-width:0}.nm b{font-weight:700;white-space:nowrap}.nm small{color:var(--muted);font-size:12.5px}.nm em{font-style:normal;color:var(--text);font-weight:800}
+.stg{white-space:nowrap;margin-left:8px;font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--taglitfg);background:var(--tagbg);border-radius:999px;padding:2px 7px}
+.gp{font-weight:800;font-size:16px;color:var(--muted)}.gp.up{color:#4ade80}.gp.dn{color:#f87171}
+.gb{grid-column:2/4;position:relative;height:6px;border-radius:3px;background:var(--hv)}.gb::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--hvb)}
+.gb i{position:absolute;top:0;bottom:0;border-radius:3px}.gb i.up{background:linear-gradient(90deg,#166534,#4ade80)}.gb i.dn{background:linear-gradient(270deg,#7f1d1d,#f87171)}
+.phg{padding:14px 14px 6px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.phm{padding:18px 24px;min-width:0}
+.phn{display:flex;align-items:center;gap:10px}.phn b{font-size:22px;font-weight:800}.phn span{color:var(--muted)}
+.phc{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.ch{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.ch h3{margin:0;font-size:17px;font-weight:800}.sub{color:var(--muted);font-size:13.5px}
+.hero{display:flex;align-items:center;gap:28px;flex-wrap:wrap;margin:12px 0 4px;padding:14px 18px;border-radius:16px;background:var(--hover);border:1px solid var(--line)}
+.hl{display:flex;align-items:baseline;gap:8px}.hl b{font-size:46px;font-weight:800;letter-spacing:-.02em;line-height:1}.hl span{color:var(--muted);font-size:14px}
+.hs{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}.hs b{color:var(--text);font-size:16px;margin-left:4px}
+.vw{margin-left:auto;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.hp{padding:6px 14px;border-radius:999px;font-weight:800;font-size:13px;text-align:center;background:var(--hv)}
+.hp.pick{font-size:14.5px;padding:8px 14px;text-transform:uppercase;letter-spacing:.04em}
+.hp.up{background:rgba(34,197,94,.14);color:#4ade80;box-shadow:inset 0 0 0 1px rgba(74,222,128,.35)}
+.hp.dn{background:rgba(239,68,68,.14);color:#f87171;box-shadow:inset 0 0 0 1px rgba(248,113,113,.35)}
+.hp.no{color:var(--muted);box-shadow:inset 0 0 0 1px var(--hvb)}
+svg.lc{display:block;overflow:visible;margin-top:10px}
+.lc-grid{stroke:var(--line)}.lc-yt{fill:var(--muted);font-size:11px;text-anchor:end}
+.lc-line{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.lc-exp{stroke:#fff;stroke-width:2;opacity:.95}.lc-avg{stroke:#a9bcc2;stroke-width:2;stroke-dasharray:7 6;opacity:.8}
+.lc-rt{font-size:13px;font-weight:800}.lc-rt.exp{fill:#fff}.lc-rt.avg{fill:#a9bcc2}
+.lc-bt{fill:#fff;font-size:12px;font-weight:800;text-anchor:middle}.lc-bt.next{fill:#06141b}
+.lc-lv{fill:var(--text);font-size:13px;font-weight:800;text-anchor:middle}.lc-lv.next{font-size:15px}
+.lc-xd{fill:var(--text);font-size:12px;font-weight:800;text-anchor:middle}.lc-xo{fill:var(--muted);font-size:11px;font-weight:700;text-anchor:middle;letter-spacing:.05em}
+.k{display:inline-block;width:18px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:7px}.k.exp{border-color:#fff}.k.avg{border-color:#a9bcc2;border-top-style:dashed}
+@media(max-width:800px){.ph{grid-template-columns:1fr}.phs{max-height:44vh;border-right:0;border-bottom:1px solid var(--line)}}
 /* K + HS switch */
 .sw{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--text);cursor:pointer;user-select:none;white-space:nowrap}
 .sw input{position:absolute;opacity:0;width:0;height:0}
@@ -343,7 +384,7 @@ const store = {
   get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } },
   set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
 };
-const state = { udSport:"", mode:"num", game:"ALL", q:"", min:0, mviews:{}, mix:localStorage.getItem("eslg:mix")!=="0", cviews:[], tab:localStorage.getItem("eslg:tab")||"lines", vs:localStorage.getItem("eslg:vs")||"all", off:new Set(JSON.parse(localStorage.getItem("eslg:off")||"[]")), minBooks:+(localStorage.getItem("eslg:minBooks")||2), book:localStorage.getItem("eslg:book")||"pp", limit:50,
+const state = { udSport:"", mode:"num", game:"ALL", q:"", min:0, mviews:{}, tp:[], phSel:null, phBasis:localStorage.getItem("eslg:phBasis")||"exp", mix:localStorage.getItem("eslg:mix")!=="0", cviews:[], tab:localStorage.getItem("eslg:tab")||"lines", vs:localStorage.getItem("eslg:vs")||"all", off:new Set(JSON.parse(localStorage.getItem("eslg:off")||"[]")), minBooks:+(localStorage.getItem("eslg:minBooks")||2), book:localStorage.getItem("eslg:book")||"pp", limit:50,
   books:{}, at:{}, errors:{}, props:[], loading:false, addon:null };
 
 /*PARSERS*/
@@ -433,6 +474,7 @@ async function getJSON(url){
 function apply(j){
   for(const id of BOOK_IDS){ if(id==="pp"&&state.ppVia==="browser") continue; if(j[id]){ state.books[id]=j[id]; state.at[id]=j[id+"At"]; } }
   state.errors=j.errors||{};
+  if(j.odds) state.tp=j.odds;
   if(state.books.sl) applySlNames();
   compute(); render();
 }
@@ -648,9 +690,11 @@ function render(){
   $("#head").style.gridTemplateColumns=gt;
   $("#head").innerHTML=`<div>Player</div><div class="colProp">Prop</div><div class="c" title="${B.label}" aria-label="${B.label}">${BOOKS[state.book]?LOGO(state.book):B.label}</div><div class="c">${state.vs==="one"?LOGO(rival(state.book)):"Avg"}</div><div class="c colProp">Gap ${state.mode==="pct"?"%":""}</div><div class="c">Lean</div>`;
   const r=rows();
-  $("#tabs").innerHTML=`<button data-t="lines" aria-pressed="${state.tab!=="corr"}">Lines</button><button data-t="corr" aria-pressed="${state.tab==="corr"}">Correlation<em>${pairs(r).length}</em></button>`;
+  $("#tabs").innerHTML=`<button data-t="lines" aria-pressed="${state.tab!=="corr"&&state.tab!=="hist"}">Lines</button><button data-t="corr" aria-pressed="${state.tab==="corr"}">Correlation<em>${pairs(r).length}</em></button><button data-t="hist" aria-pressed="${state.tab==="hist"}">History</button>`;
   $(".board").classList.toggle("corr",state.tab==="corr");
+  $(".board").classList.toggle("hist",state.tab==="hist");
   if(state.tab==="corr") return renderCorr(r, B);
+  if(state.tab==="hist") return renderHist();
   if(!r.length){
     if(state.loading||!books.length){ // skeleton rows only while lines are still on the way
       const b=(w,h=12)=>`<i class="skb" style="width:${w}px;height:${h}px"></i>`;
@@ -742,6 +786,99 @@ function renderCorr(r, B){
       ${sub(x.a,0)}${sub(x.b,1)}
       <div class="pp" title="Chance both hit">${(x.p*100).toFixed(1)}%</div>
       <div class="pe ${x.ev<0?"neg":""}" title="Expected value of a 2-pick at 3x">${x.ev>=0?"+":""}${(x.ev*100).toFixed(1)}%</div></div>`).join("");
+}
+/* ---------- History: line history, expected line from win %, gap and pick ---------- */
+let PH=null, phLoading=false;
+const PH_GAME={CS2:"cs2",DOTA2:"dota2",LOL:"lol",VAL:"val"};
+const phKey=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,"");
+const teamKey=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\b(esports?|gaming|cs|team|clan)\b/g,"").replace(/[^a-z0-9]/g,"");
+const tMatch=(x,y)=>x&&y&&(x===y||x.startsWith(y)||y.startsWith(x));
+const meanOf=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+const f1=v=>v==null?"–":String(Math.round(v*10)/10);
+function phStat(stat){ const s=String(stat).toLowerCase(), kind=/headshot|\bhs\b/.test(s)?"hs":/assist/.test(s)?"assists":/kill/.test(s)?"kills":null;
+  if(!kind) return null; const m=s.match(/maps?\s*(\d)\s*(?:[-+]|\s)\s*(\d)/), one=s.match(/map\s*(\d)\b/);
+  const maps=m?`maps${m[1]}${m[2]}`:one?`map${one[1]}`:null; return maps?`${maps}_${kind}`:null; }
+const STAT_TAG={maps12_kills:"M1-2 K",maps12_hs:"M1-2 HS",map1_kills:"M1 K",maps13_kills:"M1-3 K",maps12_assists:"M1-2 A"};
+function winFor(team,opp,game){ const T=teamKey(team),O=teamKey(opp);
+  for(const g of state.tp||[]){ if(g.game!==game) continue; const A=teamKey(g.a),B=teamKey(g.b);
+    if(tMatch(A,T)&&(!O||tMatch(B,O))) return g.pa; if(tMatch(B,T)&&(!O||tMatch(A,O))) return g.pb; }
+  return null; }
+function expLine(hist,win,coef){ if(win==null||!coef) return null; const h=hist.slice(0,10).filter(r=>r[3]!=null); if(h.length<2) return null;
+  const ml=meanOf(h.map(r=>r[2])), mi=meanOf(h.map(r=>r[3])), mc=meanOf(h.map(r=>Math.abs(r[3]-50)));
+  return ml*(1+coef.k_win*(win-mi)+coef.k_lopsided*(Math.abs(win-50)-mc)); }
+function phPick(p){ if(p==null) return null; const a=Math.abs(p), side=p>0?"Under":"Over"; return a<4?{label:"No edge",side:null}:{label:(a>=8?"":"Lean ")+side,side}; }
+const winColor=p=>{ const t=Math.max(0,Math.min(1,(p-20)/60)); return `hsl(${(t*125).toFixed(0)} 78% ${t<.5?55:50}%)`; };
+function phEntries(){
+  const out=[], seen=new Set();
+  for(const r of state.books[state.book]||[]){
+    const lg=canonLeague(r.leagueRaw).league, g=PH_GAME[lg], sk=phStat(r.stat); if(!g||!sk) continue;
+    if(state.game!=="ALL"&&lg!==state.game) continue;
+    if(state.q&&!(r.name||"").toLowerCase().includes(state.q.toLowerCase())) continue;
+    const id=`${phKey(r.name)}|${sk}`; if(seen.has(id)) continue; seen.add(id);
+    let h=PH.games[g]?.[phKey(r.name)]; if(h&&h.t&&r.team&&!tMatch(teamKey(h.t),teamKey(r.team))) h=null; // same name, other player
+    const hist=h?.s?.[sk]||[], line=r.line, team=r.team||h?.t||"", opp=r.opp||(r.match||"").replace(/^.*\bvs\.?\s+/i,"");
+    const win=winFor(team,opp,lg), coef=PH.coef[g]?.[sk];
+    const avg=meanOf(hist.slice(0,5).map(x=>x[2])), exp=expLine(hist,win,coef);
+    out.push({id,name:r.name,team,opp,stat:sk,lg,g,line,hist,win,avg,exp,start:r.start});
+  }
+  return out;
+}
+function phScore(e){ const b=state.phBasis==="avg"?e.avg:e.exp; if(b==null) return null; const gap=e.line-b; return state.mode==="pct"?gap/b*100:gap; }
+function phChart(games,exp,avg,w){
+  const n=games.length, L=30,R=58,T=44,H=210,B=26,tot=T+H+B+38;
+  const vals=games.map(g=>g.line).concat([avg,exp].filter(v=>v!=null));
+  let lo=Math.floor(Math.min(...vals)), hi=Math.ceil(Math.max(...vals)); if(hi-lo<2){lo-=1;hi+=1;}
+  const iw=w-L-R, X=i=>n===1?L+iw/2:L+26+i*(iw-52)/(n-1), Y=v=>T+(hi-v)/(hi-lo)*H;
+  let s=`<defs><linearGradient id="phs" x1="0" x2="1"><stop offset="0" stop-color="#0891b2"/><stop offset="1" stop-color="#22d3ee"/></linearGradient><linearGradient id="pha" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity=".22"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>`;
+  const step=hi-lo>8?2:1; for(let v=lo;v<=hi;v+=step) s+=`<line x1="${L}" x2="${L+iw}" y1="${Y(v)}" y2="${Y(v)}" class="lc-grid"/><text x="${L-10}" y="${Y(v)+4}" class="lc-yt">${v}</text>`;
+  const path=games.map((g,i)=>(i?"L":"M")+X(i).toFixed(1)+","+Y(g.line).toFixed(1)).join("");
+  s+=`<path d="${path}L${X(n-1)},${T+H}L${X(0)},${T+H}Z" fill="url(#pha)"/>`;
+  if(avg!=null) s+=`<line x1="${L}" x2="${L+iw}" y1="${Y(avg)}" y2="${Y(avg)}" class="lc-avg"/>`;
+  if(exp!=null) s+=`<line x1="${L}" x2="${L+iw}" y1="${Y(exp)}" y2="${Y(exp)}" class="lc-exp"/>`;
+  const lab=[[exp,"exp"],[avg,"avg"]].filter(r=>r[0]!=null).map(([v,c])=>({y:Y(v),v,c})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<lab.length;i++) if(lab[i].y-lab[i-1].y<16) lab[i].y=lab[i-1].y+16;
+  lab.forEach(l=>{ s+=`<text x="${L+iw+10}" y="${l.y+4}" class="lc-rt ${l.c}">${f1(l.v)}</text>`; });
+  s+=`<path d="${path}" class="lc-line" stroke="url(#phs)"/>`;
+  games.forEach((g,i)=>{ const x=X(i),y=Y(g.line),R2=17,C=2*Math.PI*R2,nx=!!g.next;
+    s+=`<circle cx="${x}" cy="${y}" r="${R2}" fill="${nx?"#fff":"var(--bg)"}" stroke="var(--line)" stroke-width="4"/>`;
+    if(g.win!=null) s+=`<circle cx="${x}" cy="${y}" r="${R2}" fill="none" stroke="${winColor(g.win)}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C*g.win/100} ${C}" transform="rotate(-90 ${x} ${y})"/>`;
+    s+=`<text x="${x}" y="${y+4.5}" class="lc-bt${nx?" next":""}">${g.win!=null?Math.round(g.win):""}</text><text x="${x}" y="${y-R2-10}" class="lc-lv${nx?" next":""}">${g.line}</text>`;
+    const [,mm,dd]=(g.date||"--").split("-"); s+=`<text x="${x}" y="${T+H+B+2}" class="lc-xd">${+mm||""}/${+dd||""}</text><text x="${x}" y="${T+H+B+18}" class="lc-xo">${esc((g.opp||"").toUpperCase().slice(0,8))}</text>`; });
+  return `<svg class="lc" viewBox="0 0 ${w} ${tot}" width="100%" height="${tot}" role="img" aria-label="Line history">${s}</svg>`;
+}
+function phCard(e,w){
+  const base=e.exp??e.avg, word=e.exp!=null?"expected":"avg", gap=base==null?null:Math.round((e.line-base)*10)/10, pk=base?phPick((e.line-base)/base*100):null;
+  const gapTxt=gap==null?"":gap===0?"On "+word:`${gap>0?"+":"−"}${f1(Math.abs(gap))} ${gap>0?"above":"below"} ${word}`;
+  const games=e.hist.slice(0,9).reverse().map(x=>({date:x[0],opp:x[1],line:x[2],win:x[3]}));
+  const today=e.start?new Date(e.start):new Date(); games.push({date:`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`,opp:abbrT(e.opp),line:e.line,win:e.win,next:true});
+  return `<section class="phc"><div class="ch"><h3>${esc(STAT_TAG[e.stat]||e.stat)}</h3><span class="sub">vs ${esc(e.opp||"")}${e.win!=null?` · ${Math.round(e.win)}% to win`:""}</span></div>
+    <div class="hero"><div class="hl"><b>${e.line}</b><span>line</span></div>
+      <div class="hs">${e.exp!=null?`<span><i class="k exp"></i>Expected <b>${f1(e.exp)}</b></span>`:""}<span><i class="k avg"></i>Avg <b>${f1(e.avg)}</b></span></div>
+      ${gapTxt?`<div class="vw"><div class="hp ${gap>0?"up":gap<0?"dn":""}">${gapTxt}</div>${pk?`<div class="hp pick ${pk.side==="Over"?"up":pk.side==="Under"?"dn":"no"}">${pk.label}</div>`:""}</div>`:""}</div>
+    ${e.hist.length?phChart(games,e.exp,e.avg,w):`<div class="empty"><b>No history yet</b></div>`}</section>`;
+}
+const abbrT=n=>{ n=String(n||"").trim(); const w=n.split(/\s+/); return (n.length<=6?n:w.length>1?w.map(x=>x[0]).join(""):n.slice(0,5)).toUpperCase(); };
+function renderHist(){
+  $("#head").style.gridTemplateColumns=""; $("#head").innerHTML="";
+  if(!PH){ $("#list").innerHTML=`<div class="empty"><span class="spin"></span></div>`;
+    if(!phLoading){ phLoading=true; getJSON(`${WBASE()}/ph/history.json`).then(j=>{ PH=j; render(); }).catch(()=>{ phLoading=false; $("#list").innerHTML=`<div class="empty"><b>Couldn't load history</b></div>`; }); }
+    return; }
+  const all=phEntries(), scored=all.map(e=>({e,s:phScore(e)}));
+  const ranked=scored.filter(x=>x.s!=null).sort((a,b)=>Math.abs(b.s)-Math.abs(a.s));
+  const noWin=scored.filter(x=>x.s==null&&x.e.hist.length), noHist=scored.filter(x=>!x.e.hist.length);
+  if(!all.length){ $("#list").innerHTML=`<div class="empty"><b>No lines</b></div>`; return; }
+  if(!state.phSel||!all.some(e=>e.id===state.phSel)) state.phSel=(ranked[0]||noWin[0]||noHist[0]).e.id;
+  const max=Math.max(1e-9,...ranked.map(x=>Math.abs(x.s)));
+  const row=(x,i)=>{ const e=x.e, sc=x.s, g=sc==null?null:Math.round(sc*10)/10, c=g>0?"up":g<0?"dn":"", w=sc==null?0:Math.abs(sc)/max*50;
+    const ref=state.phBasis==="avg"||e.exp==null?`avg ${f1(e.avg)}`:`exp ${f1(e.exp)}`;
+    return `<button class="r2${state.phSel===e.id?" on":""}" data-ph="${esc(e.id)}"><i class="rk">${i!=null?i+1:""}</i><span class="nm"><b>${esc(e.name)}<span class="stg">${STAT_TAG[e.stat]||e.stat}</span></b><small>${e.hist.length?`${ref} → `:""}<em>${e.line}</em></small></span>
+      <span class="gp ${c}">${g==null?"":(g>0?"+":g<0?"−":"")+f1(Math.abs(g))+(state.mode==="pct"?"%":"")}</span><span class="gb">${sc==null?"":`<i class="${c}" style="${g>=0?"left:50%":"right:50%"};width:${w}%"></i>`}</span></button>`; };
+  const grp=(t,l)=>l.length?`<div class="phg">${t}</div>${l.map(x=>row(x,null)).join("")}`:"";
+  const sel=all.find(e=>e.id===state.phSel), mine=all.filter(e=>phKey(e.name)===phKey(sel.name)).sort((a,b)=>(b.id===sel.id)-(a.id===sel.id));
+  const w=Math.max(420,Math.min(760,(document.querySelector(".board")?.clientWidth||1100)-380));
+  $("#list").innerHTML=`<div class="ph"><aside class="phs"><div class="pht"><div class="ut" id="phBasis"><span data-v="exp" class="${state.phBasis!=="avg"?"on":""}">Exp</span><span data-v="avg" class="${state.phBasis==="avg"?"on":""}">Avg</span></div></div>
+      ${ranked.map((x,i)=>row(x,i)).join("")}${grp("No win % yet",state.phBasis==="avg"?[]:noWin)}${grp("No history",noHist)}</aside>
+    <div class="phm"><div class="phn"><b>${esc(sel.name)}</b><span>${esc(sel.team||"")}</span>${copyBtn(sel.name)}</div>${mine.map(e=>phCard(e,w)).join("")}</div></div>`;
 }
 function linesHTML(v){
   const p=v.p, id=state.book, list=Object.entries(p.books).sort((a,b)=>(b[0]===id)-(a[0]===id)||a[1].eff-b[1].eff);
@@ -880,6 +1017,8 @@ $("#aliasSave").addEventListener("click",()=>{ const t=$("#aliasBox").value; ALI
 $("#list").addEventListener("click",async e=>{ const cp=e.target.closest("[data-copy-name]");
   if(cp){ e.stopPropagation(); try{ await navigator.clipboard.writeText(cp.dataset.copyName); cp.classList.add("ok"); cp.title="Copied"; setTimeout(()=>{ cp.classList.remove("ok"); cp.title="Copy name"; },1200); }catch{} return; }
   const k=e.target.closest("[data-k]"); if(k){ state.xpKind=k.dataset.k; render(); return; }
+  const ph=e.target.closest("[data-ph]"); if(ph){ state.phSel=ph.dataset.ph; render(); return; }
+  const pb=e.target.closest("#phBasis [data-v]"); if(pb){ state.phBasis=pb.dataset.v; localStorage.setItem("eslg:phBasis",state.phBasis); render(); return; }
   if(e.target.id==="more"){ state.limit+=50; render(); return; } const row=e.target.closest(".row[data-i]"); if(!row) return;
   const id=state.shown[+row.dataset.i].p.id; state.open=state.open===id?null:id; state.xpKind=null; hideTip(); render(); });
 $("#list").addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.matches(".row[data-i]")){ e.preventDefault(); e.target.click(); } });
