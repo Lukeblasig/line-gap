@@ -397,6 +397,11 @@ export default {
     const url = new URL(req.url);
     try {
       if (url.pathname === "/push-pp" && req.method === "POST") return await pushPP(req, env);
+      if (url.pathname === "/debug/tp") {
+        const r = await fetch("https://thunderpick.io/api/matches", { method: "POST", headers: { "Content-Type": "application/json", "User-Agent": UA, Referer: "https://thunderpick.io/esports" },
+          body: JSON.stringify({ gameIds: [6], competitionId: null, country: null, parentTournamentUrlAcronym: null, matchesView: "normal" }) });
+        const t = await r.text(); return json({ status: r.status, colo: req.cf?.colo, country: req.cf?.country, body: t.slice(0, 600) });
+      }
       if (url.pathname === "/ph/history.json") return new Response(PH_HISTORY, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=3600", ...CORS } });
       if (url.pathname === "/debug/find") {
         const q = (url.searchParams.get("name") || "").toLowerCase();
