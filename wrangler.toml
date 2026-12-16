@@ -8,5 +8,10 @@ keep_vars = true
 binding = "LINES"
 id = "a3006027181c457bba581673ca416042"
 
+[[d1_databases]]
+binding = "DB"
+database_name = "line-gap"
+database_id = "1e469e99-4f26-4781-b675-268f5a2afce4"
+
 [triggers]
 crons = ["* * * * *"]

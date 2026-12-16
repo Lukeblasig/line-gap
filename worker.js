@@ -292,7 +292,17 @@ async function fetchTP() {
 
 /* ---------- Storage ---------- */
 // Uses the LINES binding, or any KV binding it can find, so the variable name doesn't matter.
+// Saved lines live in D1 (100k writes a day on the free plan); KV only allows 1,000.
+let tableReady = false;
+function d1Store(db) {
+  const ready = async () => { if (!tableReady) { await db.prepare("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL, at INTEGER)").run(); tableReady = true; } };
+  return {
+    async get(k, type) { await ready(); const r = await db.prepare("SELECT v FROM kv WHERE k = ?").bind(k).first(); if (!r) return null; return type === "json" ? JSON.parse(r.v) : r.v; },
+    async put(k, v) { await ready(); await db.prepare("INSERT INTO kv (k, v, at) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, at = excluded.at").bind(k, v, Date.now()).run(); },
+  };
+}
 function kv(env) {
+  if (env.DB) return d1Store(env.DB);
   if (env.LINES) return env.LINES;
   const found = Object.values(env || {}).find((v) => v && typeof v.get === "function" && typeof v.put === "function" && typeof v.list === "function");
   if (!found) throw new Error("No KV binding found. In Settings > Bindings, add a KV namespace binding to the LINES namespace, then redeploy.");
