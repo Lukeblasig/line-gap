@@ -202,6 +202,16 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .sheet h4.mt{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .xp{background:var(--xp);border-bottom:1px solid var(--line);padding:14px 18px 16px}
 .row[aria-expanded="true"]{background:var(--hover)}
+/* best duo in an opened match */
+.duo{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:6px 14px 6px 10px;border-radius:12px;background:rgba(34,197,94,.06);position:relative}
+.duo::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:10px;border:2px solid #22c55e;border-right:0;border-radius:8px 0 0 8px}
+.duo-rows{flex:1;min-width:0;padding-left:8px}
+.team h4 span{color:var(--muted);font-weight:600;margin-left:4px}
+.duo .mrow{grid-template-columns:1fr 70px 52px 52px 62px}
+.duo-odds{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:96px}
+.duo-odds span{font-weight:800;font-size:18px;color:#4ade80;font-variant-numeric:tabular-nums}
+.duo-odds em{font-style:normal;font-weight:700;font-size:12px;color:#4ade80}
+.duo-odds em.neg{color:#f87171}
 .xpk{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:12px}
 .xpk button{border:0;background:var(--card);color:var(--muted);font-weight:700;font-size:12.5px;padding:6px 14px;transition:background .14s,color .14s}
 .xpk button:hover{color:var(--text);background:var(--hv)}
@@ -754,6 +764,7 @@ function teamInfo(p){ // {team, opp, names[]}
   }
   return { team, opp, names:[...names] };
 }
+const SAME_WAY=new Set(["CS2","VAL","LOL"]);
 function matchView(v){
   state.mviews={};
   const p=v.p, me=teamInfo(p), t0=Date.parse(p.start);
@@ -772,6 +783,7 @@ function matchView(v){
     const qt=tnorm(ti.team), qo=tnorm(ti.opp);
     const side=isMe(q)?"a": qt&&A&&sameTeam(qt,A)?"a": qt&&Bn&&sameTeam(qt,Bn)?"b": qo&&A&&sameTeam(qo,A)?"b": qo&&Bn&&sameTeam(qo,Bn)?"a":"x";
     if(!qv.lean&&q!==p) continue; // no gap, not shown
+    if(SAME_WAY.has(p.league)&&q!==p&&qv.lean!==v.lean) continue; // CS2 / Valorant / LoL: only the same lean
     if(side!=="x"&&!sides[side].some(o=>o.p.player===q.player&&sk(o.p.key)===sk(q.key))) sides[side].push(qv);
   }
   const gapTxt=qv=>qv.avg==null||!qv.me?"–":state.mode==="num"?fmt(qv.gap):qv.pct+"%";
@@ -782,10 +794,17 @@ function matchView(v){
       <span class="mv2 avgc">${qv.avg!=null?fmt(+qv.avg.toFixed(1)):"–"}</span>
       <span class="mv2">${gapTxt(qv)}</span>
       <span class="mv2"><span class="lean ${qv.lean==="OVER"?"o":qv.lean==="UNDER"?"u":""}">${qv.lean||"–"}${qv.consensus?`<i class="cdot" title="All ${qv.consensus.n} other books are ${qv.lean==="UNDER"?"lower":"higher"}"></i>`:""}</span></span></div>`; };
-  const block=(title,list)=>list.length?`<div class="team"><h4>${esc(title)}</h4><div class="mrow mh"><span class="mn">Player</span><span class="mv2" title="${BOOKS[state.book].label}">${LOGO(state.book)}</span><span class="mv2">Avg</span><span class="mv2">Gap${state.mode==="pct"?" %":""}</span><span class="mv2">Lean</span></div>${list.map(line).join("")}</div>`:"";
+  const block=(title,list,team)=>list.length?`<div class="team"><h4>${title}${team?` <span>${esc(team)}</span>`:""}</h4><div class="mrow mh"><span class="mn">Player</span><span class="mv2" title="${BOOKS[state.book].label}">${LOGO(state.book)}</span><span class="mv2">Avg</span><span class="mv2">Gap${state.mode==="pct"?" %":""}</span><span class="mv2">Lean</span></div>${list.map(line).join("")}</div>`:"";
   const lineOf=x=>x.me?(x.me.fair??x.me.line):(x.avg??99);
   const sortL=l=>l.sort((a,b)=>(b.gap||0)-(a.gap||0)||lineOf(a)-lineOf(b)); // biggest gap, then lowest line
-  return `<div class="teams">${block(me.team||"His team",sortL(sides.a))}${block(me.opp||"Opponent",sortL(sides.b))}</div>`;
+  // Best duo: the teammate who pairs best with the clicked line (same lean, highest EV as a 2-pick)
+  let duo=null;
+  if(v.me&&v.avg!=null) for(const qv of sides.a){ if(isMe(qv.p)||!qv.me||qv.avg==null||qv.lean!==v.lean) continue;
+    const o=pairOdds(v,qv); if(!duo||o.ev>duo.ev) duo={qv,...o}; }
+  const duoHTML=duo?`<div class="duo"><div class="duo-rows">${line(v)}${line(duo.qv)}</div>
+      <div class="duo-odds"><span title="Chance both hit">${(duo.p*100).toFixed(1)}%</span><em class="${duo.ev<0?"neg":""}" title="2-pick at 3x">${duo.ev>=0?"+":""}${(duo.ev*100).toFixed(1)}% EV</em></div></div>`:"";
+  const rest=l=>sortL(l).filter(x=>!duo||(x!==duo.qv&&x.p!==p));
+  return `${duoHTML}<div class="teams">${block("Teammates",duo?rest(sides.a):sortL(sides.a),me.team)}${block("Opponents",sortL(sides.b),me.opp)}</div>`;
 }
 function openSheet(v){
   hideTip(); const p=v.p, h=linesHTML(v);
