@@ -574,24 +574,27 @@ function apply(j){
   compute(); render();
 }
 let busy=false;
-async function load(fresh){
+async function load(fresh, quiet){
   if(!WORKER_URL||busy) return;
-  busy=true; state.loading=true; state.fail=null; state.partFails=[]; render();
+  busy=true; if(!quiet){ state.loading=true; state.fail=null; render(); } state.partFails=[];
   try{
     const j=await getJSON(`${WBASE()}/lines`); if(j.error) throw new Error(j.error);
     apply(j);
     if(fresh&&Array.isArray(j.parts)){
-      const parts=[...j.parts]; let done=0;
+      const parts=j.parts.filter(p=>p!=="pp"); let done=0; // PrizePicks comes from the add-on
       const run=async()=>{ while(parts.length){ const p=parts.shift();
         try{ const r=await getJSON(`${WBASE()}/pull?part=${encodeURIComponent(p)}`); if(r.error) state.partFails.push(p); }catch{ state.partFails.push(p); }
-        done++; $("#updated").textContent=`Updating ${done}/${j.parts.length}…`; } };
+        done++; if(!quiet) $("#updated").textContent=`Updating ${done}/${j.parts.length}…`; } };
       await Promise.all([run(),run(),run()]);
       apply(await getJSON(`${WBASE()}/lines`));
     }
     resolveSleeperNames();
-  }catch(e){ state.fail=String(e.message||e); }
+  }catch(e){ if(!quiet) state.fail=String(e.message||e); }
   finally{ busy=false; state.loading=false; render(); }
 }
+// Keep everything fresh: every minute while the page is open (quietly, no loading screen)
+setInterval(()=>{ if(document.hidden) return; askAddon(); load(true,true); }, 60_000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&Date.now()-Math.max(0,...Object.values(state.at).filter(Boolean))>60_000){ askAddon(); load(true,true); } });
 function ingestPaste(text){
   let j; try{ j=JSON.parse(text); }catch{ return msg("That isn't complete JSON. Copy the whole page and try again.",true); }
   if(j&&j.error) return msg("That feed returned an error.",true);
