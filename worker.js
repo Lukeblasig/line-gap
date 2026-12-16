@@ -327,7 +327,7 @@ async function pullPart(env, part) {
     else if (part === "tp") rows = await fetchTP();
     else if (part === "sl") { const s = await fetchSleeper(env); rows = s.rows; extra.pendingNames = s.pendingNames; }
     else rows = await fetchUDOne(part.slice(3));
-    rows = (rows || []).filter((r) => isEsports(r.leagueRaw));
+    if (part !== "tp") rows = (rows || []).filter((r) => isEsports(r.leagueRaw)); // match odds are esports already
     val = { rows, at: now, error: null, ...extra };
   } catch (e) {
     val = { rows: prev.rows || null, at: prev.at || null, error: String(e.message || e) };
