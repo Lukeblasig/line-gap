@@ -135,6 +135,15 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .pe{text-align:center;font-weight:800;font-size:15px;color:#4ade80;font-variant-numeric:tabular-nums}
 .pair:hover .tag{background:var(--taglit);color:var(--taglitfg);box-shadow:0 0 12px var(--tagglow)}
 @media(max-width:700px){.cg{display:none}.pair{grid-template-columns:minmax(0,1fr) 52px 52px 56px}.pm{grid-column:1/-1;grid-row:auto}.pe,.pp{grid-column:auto;grid-row:auto;text-align:left}.cr .c:nth-child(7){display:none}.cr .colProp,.cr .c:nth-child(5){display:none}.cr>div{grid-row:auto!important}}
+/* K + HS switch */
+.sw{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--text);cursor:pointer;user-select:none;white-space:nowrap}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw i{width:38px;height:22px;border-radius:999px;background:#3a4152;position:relative;transition:background .18s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .18s cubic-bezier(.2,.8,.2,1);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.sw input:checked+i{background:#22c55e}
+.sw input:checked+i::after{transform:translateX(16px)}
+.sw input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+.sw+.bkset{margin-left:4px}
 /* book settings */
 .bkset{position:relative;display:inline-flex;margin-left:auto}
 .gear{border:0;background:none;color:var(--muted);padding:6px;border-radius:8px;display:grid;place-items:center;transition:color .14s,background .14s,transform .3s}
@@ -309,6 +318,7 @@ html.tide .cdot,html.tide .live .ld.on{background:#2dd4bf;box-shadow:0 0 0 3px r
     <div class="seg tabs" id="tabs"></div>
     <select id="games" aria-label="Game"></select>
     <input id="q" type="search" placeholder="Search player or team" aria-label="Search">
+    <label class="sw" title="Duos pair kills with headshots (PrizePicks pays more)"><input type="checkbox" id="mixSw"><i></i>K + HS</label>
     <span class="bkset"><button class="gear" id="booksBtn" aria-label="Choose which books to compare" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button><div class="bkmenu" id="booksMenu" hidden><b>Book settings</b><span>Choose which books to compare</span><div id="booksList"></div></div></span>
     <div class="shelf"><div class="seg" id="vsSeg"></div></div>
   </div>
@@ -441,7 +451,7 @@ const store = {
   get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } },
   set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
 };
-const state = { udSport:"", mode:"num", game:"ALL", q:"", min:0, mviews:{}, cviews:[], tab:localStorage.getItem("eslg:tab")||"lines", vs:localStorage.getItem("eslg:vs")||"all", off:new Set(JSON.parse(localStorage.getItem("eslg:off")||"[]")), minBooks:+(localStorage.getItem("eslg:minBooks")||2), book:localStorage.getItem("eslg:book")||"pp", limit:50,
+const state = { udSport:"", mode:"num", game:"ALL", q:"", min:0, mviews:{}, mix:localStorage.getItem("eslg:mix")!=="0", cviews:[], tab:localStorage.getItem("eslg:tab")||"lines", vs:localStorage.getItem("eslg:vs")||"all", off:new Set(JSON.parse(localStorage.getItem("eslg:off")||"[]")), minBooks:+(localStorage.getItem("eslg:minBooks")||2), book:localStorage.getItem("eslg:book")||"pp", limit:50,
   books:{}, at:{}, errors:{}, props:[], loading:false, addon:null };
 
 function findArr(j,key){
@@ -861,6 +871,7 @@ function pairs(r){
   for(const list of byTeam.values()) for(let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++){
     const a=list[i], b=list[j];
     if(a.v.p.player===b.v.p.player||a.v.lean!==b.v.lean) continue;
+    if(state.mix&&isHS(a.v)===isHS(b.v)) continue; // K + HS: one kills line, one headshots line
     const o=pairOdds(a.v,b.v);
     out.push({a:a.v, b:b.v, team:a.team||b.team, opp:a.opp||b.opp, p:o.p, ev:o.ev});
   }
@@ -957,6 +968,7 @@ function matchView(v){
   // Best duo: the teammate who pairs best with the clicked line (same lean, highest EV as a 2-pick)
   let duo=null;
   if(v.me&&v.avg!=null) for(const qv of sides.a){ if(isMe(qv.p)||!qv.me||qv.avg==null||qv.lean!==v.lean) continue;
+    if(state.mix&&isHS(qv)===isHS(v)) continue;
     const o=pairOdds(v,qv); if(!duo||o.ev>duo.ev) duo={qv,...o}; }
   const duoHTML=duo?`<div class="duo"><div class="duo-rows">${line(v)}${line(duo.qv)}</div>
       <div class="duo-odds"><span title="Chance both hit">${(duo.p*100).toFixed(1)}%</span><em class="${duo.ev<0?"neg":""}" title="2-pick at 3x">${duo.ev>=0?"+":""}${(duo.ev*100).toFixed(1)}% EV</em></div></div>`:"";
@@ -995,6 +1007,8 @@ $("#themeSeg").addEventListener("click",e=>{ const v=e.target.closest("button")?
   document.documentElement.classList.toggle("tide",v==="tide"); try{ localStorage.setItem("eslg:theme",v); }catch{} syncTheme(); });
 syncTheme();
 window.__lg=state; // for debugging in the console
+$("#mixSw").checked=state.mix;
+$("#mixSw").addEventListener("change",e=>{ state.mix=e.target.checked; localStorage.setItem("eslg:mix",state.mix?"1":"0"); render(); });
 $("#tabs").addEventListener("click",e=>{ const t=e.target.closest("button")?.dataset.t; if(!t) return; state.tab=t; localStorage.setItem("eslg:tab",t); hideTip(); render(); });
 $("#booksBtn").addEventListener("click",e=>{ e.stopPropagation(); const m=$("#booksMenu"); m.hidden=!m.hidden; $("#booksBtn").setAttribute("aria-expanded",!m.hidden); if(!m.hidden) renderBooksMenu(); });
 $("#booksMenu").addEventListener("click",e=>e.stopPropagation());
