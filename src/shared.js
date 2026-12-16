@@ -17,7 +17,9 @@ function canonLeague(raw){
 }
 function normName(s){
   return (s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
-    .replace(/[.'\u2019`]/g,"").replace(/[^a-z0-9]+/g," ").replace(/\b(jr|sr|ii|iii|iv)\b/g,"").replace(/\s+/g," ").trim();
+    .replace(/[.'\u2019`]/g,"").replace(/[^a-z0-9]+/g," ").replace(/\b(jr|sr|ii|iii|iv)\b/g,"").replace(/\s+/g," ").trim()
+    // gamer tags: books swap letters for look-alike numbers (latt1kk = lattykk, s1mple = simple)
+    .replace(/[013457]/g,c=>"oieast"["013457".indexOf(c)]).replace(/y/g,"i");
 }
 const SYN = {passing:"pass",rushing:"rush",receiving:"rec",yds:"yards",yd:"yards",yard:"yards",pts:"points",point:"points",
   reb:"rebounds",rebs:"rebounds",ast:"assists",asts:"assists",maps:"map",games:"map",game:"map",touchdowns:"td",tds:"td",touchdown:"td",hs:"headshots",headshot:"headshots"};

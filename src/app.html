@@ -815,6 +815,7 @@ function syncTheme(){ const v=document.documentElement.classList.contains("tide"
 $("#themeSeg").addEventListener("click",e=>{ const v=e.target.closest("button")?.dataset.v; if(!v) return;
   document.documentElement.classList.toggle("tide",v==="tide"); try{ localStorage.setItem("eslg:theme",v); }catch{} syncTheme(); });
 syncTheme();
+window.__lg=state; // for debugging in the console
 $("#tabs").addEventListener("click",e=>{ const t=e.target.closest("button")?.dataset.t; if(!t) return; state.tab=t; localStorage.setItem("eslg:tab",t); hideTip(); render(); });
 $("#booksBtn").addEventListener("click",e=>{ e.stopPropagation(); const m=$("#booksMenu"); m.hidden=!m.hidden; $("#booksBtn").setAttribute("aria-expanded",!m.hidden); if(!m.hidden) renderBooksMenu(); });
 $("#booksMenu").addEventListener("click",e=>e.stopPropagation());
