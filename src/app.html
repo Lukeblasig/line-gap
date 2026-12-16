@@ -625,7 +625,7 @@ function render(){
   renderLive();
   document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===state.mode));
   const rv=rival(state.book);
-  $("#vsSeg").innerHTML=`<button data-v="one" aria-pressed="${state.vs==="one"}" title="${BOOKS[rv].label} only" aria-label="${BOOKS[rv].label} only" ${state.off.has(rv)||!(state.books[rv]||[]).length?"disabled":""}>${LOGO(rv)}</button>${["3","4","all"].map(v=>`<button data-v="${v}" aria-pressed="${state.vs===v}" ${v!=="all"?`title="On ${v}+ books"`:""}>${v==="all"?"All":v+"+"}</button>`).join("")}`;
+  $("#vsSeg").innerHTML=`<button data-v="one" aria-pressed="${state.vs==="one"}" title="${BOOKS[rv].label} only" aria-label="${BOOKS[rv].label} only" ${state.off.has(rv)||!(state.books[rv]||[]).length?"disabled":""}>${LOGO(rv)}</button>${["2","3","4","all"].map(v=>`<button data-v="${v}" aria-pressed="${state.vs===v}" ${v!=="all"?`title="On ${v}+ books"`:""}>${v==="all"?"All":v+"+"}</button>`).join("")}`;
   // book picker
   if(books.length&&!books.includes(state.book)) state.book=books[0];
   $("#picker").innerHTML=books.map(id=>{
