@@ -220,8 +220,16 @@ svg.lc{display:block;overflow:visible;margin-top:10px}
 .row:hover .pill,.row[aria-expanded="true"] .pill{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 14px 1px color-mix(in srgb,var(--glow,#7a7a9a) 75%,transparent);filter:brightness(1.12)}
 .lean{font-weight:800;font-size:13px;letter-spacing:.3px}
 .lean.o{color:#4ade80}.lean.u{color:#f87171}
-.hv{display:block;font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
-.hd{display:block;font-size:12.5px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+.used{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;cursor:pointer;transition:background .14s}
+.used:hover{background:var(--hv)}
+.used input{width:16px;height:16px;margin:0;accent-color:#22c55e;cursor:pointer}
+.unhide{display:block;margin:10px auto;border:0;background:none;color:var(--muted);font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:7px}
+.unhide:hover{color:var(--text);background:var(--hv)}
+.hst{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px;font-size:12.5px;color:var(--muted)}
+.hst-l{font-weight:700;margin-right:2px}
+.hst-p{min-width:34px;text-align:center;padding:3px 7px;border-radius:999px;background:var(--hv);color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+.hst-a{margin-left:8px}.hst-a b,.hst-d b{color:var(--text)}
+.hst-d{margin-left:8px}.hst-d em{font-style:normal;font-weight:800;color:var(--text);margin-left:4px}
 .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18);margin-right:7px;vertical-align:1px;font-style:normal}
 .lean{position:relative}
 .lean .cdot{position:absolute;top:-6px;right:-10px;margin:0;width:7px;height:7px}
@@ -777,7 +785,7 @@ const LOGO=id=>`<span class="logo" style="background:${LOGO_BG[id]||BOOKS[id].co
 function activeBooks(){ return BOOK_IDS.filter(id=>!state.off.has(id)&&(state.books[id]||[]).length); }
 function cols(){ return window.matchMedia("(max-width:700px)").matches
   ? `minmax(0,1.7fr) 56px 56px 58px`
-  : `minmax(170px,2fr) minmax(140px,1.5fr) 100px 100px 70px 80px 92px`; }
+  : `minmax(170px,2fr) minmax(140px,1.5fr) 100px 100px 70px 80px 34px`; }
 /* The selected book's line vs the average of every other book (fair lines where there are odds) */
 function view(p, id){
   const me=p.books[id]; if(!me) return null;
@@ -802,7 +810,7 @@ const PILL={ud:"#b0900c",pp:"#8000ff"}; // one-book compare: that book's own col
 function bookRows(id){ return VCACHE[id]||(VCACHE[id]=state.props.map(p=>view(p,id)).filter(Boolean)); }
 function rows(){
   const need=+state.vs||0; // 3+ / 4+: the line is up at that many books, this one included
-  let r=bookRows(state.book).filter(v=>v.lean&&v.p.n>=need);
+  let r=bookRows(state.book).filter(v=>v.lean&&v.p.n>=need&&!isUsed(v.p));
   if(state.game!=="ALL") r=r.filter(v=>v.p.league===state.game);
   if(state.q){ const q=state.q.toLowerCase(); r=r.filter(v=>(v.p.player||"").toLowerCase().includes(q)||(v.p.match||"").toLowerCase().includes(q)); }
   if(state.min>0) r=r.filter(v=>(state.mode==="num"?v.gap:v.pct)>=state.min);
@@ -848,7 +856,7 @@ function render(){
   // table
   const gt=cols(), B=BOOKS[state.book]||{label:"",color:"#555"};
   $("#head").style.gridTemplateColumns=gt;
-  $("#head").innerHTML=`<div>Player</div><div class="colProp">Prop</div><div class="c" title="${B.label}" aria-label="${B.label}">${BOOKS[state.book]?LOGO(state.book):B.label}</div><div class="c">${state.vs==="one"?LOGO(rival(state.book)):"Avg"}</div><div class="c colProp">Gap ${state.mode==="pct"?"%":""}</div><div class="c">Lean</div><div class="c colProp">Hist</div>`;
+  $("#head").innerHTML=`<div>Player</div><div class="colProp">Prop</div><div class="c" title="${B.label}" aria-label="${B.label}">${BOOKS[state.book]?LOGO(state.book):B.label}</div><div class="c">${state.vs==="one"?LOGO(rival(state.book)):"Avg"}</div><div class="c colProp">Gap ${state.mode==="pct"?"%":""}</div><div class="c">Lean</div><div></div>`;
   const r=rows();
   $("#tabs").innerHTML=`<button data-t="lines" aria-pressed="${state.tab!=="corr"&&state.tab!=="hist"}">Lines</button><button data-t="corr" aria-pressed="${state.tab==="corr"}">Correlation<em>${pairs(r).length}</em></button><button data-t="hist" aria-pressed="${state.tab==="hist"}">History</button>`;
   $(".board").classList.toggle("corr",state.tab==="corr");
@@ -877,8 +885,9 @@ function render(){
       <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg" ${state.vs==="one"?`style="background:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color};--glow:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color}"`:""}>${fmt(+v.avg.toFixed(1))}</span>${state.vs==="one"?"":`<span class="sub2">${v.n} book${v.n>1?"s":""}</span>`}`}</div>
       <div class="c colProp"><span class="gapn">${g||'<span class="dash">–</span>'}</span></div>
       <div class="c">${v.lean?`<span class="lean ${v.lean==="OVER"?"o":"u"}">${v.consensus?`<i class="cdot" title="All ${v.consensus.n} other books are ${v.lean==="UNDER"?"lower":"higher"}"></i>`:""}${v.lean}</span>`:'<span class="dash">–</span>'}${v.lean?`<span class="sub2" style="position:static">${g}</span>`.replace('class="sub2"','class="sub2 mob"'):""}</div>
-      <div class="c colProp">${histCell(p, me.line)}</div>
-    </div>${state.open===p.id?`<div class="xp">${matchView(v)}</div>`:""}`; }).join("")+(r.length>shown.length?`<button class="more" id="more"><span class="spin"></span>Loading more… ${r.length-shown.length} left</button>`:"");
+      <div class="c colProp"><label class="used" title="Used: hide this game"><input type="checkbox" data-used="${i}"></label></div>
+    </div>${state.open===p.id?`<div class="xp">${matchView(v)}</div>`:""}`; }).join("")+(r.length>shown.length?`<button class="more" id="more"><span class="spin"></span>Loading more… ${r.length-shown.length} left</button>`:"")
+    +(USED.length?`<button class="unhide" id="unhide">${USED.length} used game${USED.length>1?"s":""} hidden · Show</button>`:"");
   state.shown=shown;
   // load the next 50 when you scroll near the bottom
   const more=$("#more"); if(more){ moreObs.disconnect(); moreObs.observe(more); }
@@ -956,6 +965,13 @@ function histAvg(p){
   const g=PH_GAME[p.league], sk=phStat(p.stat); let a=null;
   if(g&&sk){ const h=PH.games[g]?.[phKey(p.player)], L=h?.s?.[sk]; if(L?.length) a=meanOf(L.slice(0,5).map(x=>x[2])); }
   return HCACHE[p.id]=a; }
+// Used games: ticking a row hides every line from that game
+let USED=(()=>{ try{ return JSON.parse(localStorage.getItem("eslg:used")||"[]").filter(u=>Date.now()-u.at<3*864e5); }catch{ return []; } })();
+function gameOf(p){ const ti=teamInfo(p); let ts=[tnorm(ti.team),tnorm(ti.opp)].filter(Boolean);
+  if(ts.length<2) ts=ti.names.slice(0,2); return { teams:ts, start:Date.parse(p.start)||0, league:p.league, at:Date.now() }; }
+function isUsed(p){ if(!USED.length) return false; const names=teamInfo(p).names, s=Date.parse(p.start)||0;
+  return USED.some(u=>u.league===p.league&&(!u.start||!s||Math.abs(u.start-s)<36*3600e3)&&u.teams.some(a=>names.some(n=>sameTeam(a,n)))); }
+function saveUsed(){ try{ localStorage.setItem("eslg:used",JSON.stringify(USED)); }catch{} VCACHE={}; }
 function histCell(p,line){ const a=histAvg(p); if(a==null) return '<span class="dash">–</span>';
   const d=Math.round((line-a)*10)/10; return `<span class="hv">${f1(a)}</span><span class="hd">${d>0?"+":d<0?"−":""}${f1(Math.abs(d))}</span>`; }
 function loadPH(){ if(PH||phLoading||!WORKER_URL) return; phLoading=true;
@@ -1124,7 +1140,13 @@ function matchView(v){
   const duoHTML=duo?`<div class="duo"><div class="duo-rows">${line(v)}${line(duo.qv)}</div>
       <div class="duo-odds"><span title="Chance both hit">${(duo.p*100).toFixed(1)}%</span><em class="${duo.ev<0?"neg":""}" title="2-pick at 3x">${duo.ev>=0?"+":""}${(duo.ev*100).toFixed(1)}% EV</em></div></div>`:"";
   const rest=l=>sortL(l).filter(x=>!duo||(x!==duo.qv&&x.p!==p));
-  return `${duoHTML}<div class="teams">${block("Teammates",duo?rest(sides.a):sortL(sides.a),me.team)}${block("Opponents",sortL(sides.b),me.opp)}</div>`;
+  // Light history for the clicked line: last 5 lines, their average, and today vs that average
+  let hist="";
+  if(PH){ const g=PH_GAME[p.league], sk=phStat(p.stat), H=g&&sk?PH.games[g]?.[phKey(p.player)]?.s?.[sk]:null;
+    if(H?.length){ const last=H.slice(0,5), a=meanOf(last.map(x=>x[2])), now=v.me?.line, d=now==null?null:Math.round((now-a)*10)/10;
+      hist=`<div class="hst"><span class="hst-l">Last ${last.length}</span>${last.slice().reverse().map(x=>`<span class="hst-p" title="${esc(x[0])}${x[1]?" vs "+esc(x[1]):""}${x[3]!=null?" · "+Math.round(x[3])+"% to win":""}">${x[2]}</span>`).join("")}
+        <span class="hst-a">avg <b>${f1(a)}</b></span>${d!=null?`<span class="hst-d">today <b>${now}</b> <em class="${d>0?"up":d<0?"dn":""}">${d>0?"+":d<0?"−":""}${f1(Math.abs(d))}</em></span>`:""}</div>`; } }
+  return `${hist}${duoHTML}<div class="teams">${block("Teammates",duo?rest(sides.a):sortL(sides.a),me.team)}${block("Opponents",sortL(sides.b),me.opp)}</div>`;
 }
 function openSheet(v){
   hideTip(); const p=v.p, h=linesHTML(v);
@@ -1188,6 +1210,9 @@ $("#aliasSave").addEventListener("click",()=>{ const t=$("#aliasBox").value; ALI
 $("#list").addEventListener("click",async e=>{ const cp=e.target.closest("[data-copy-name]");
   if(cp){ e.stopPropagation(); try{ await navigator.clipboard.writeText(cp.dataset.copyName); cp.classList.add("ok"); cp.title="Copied"; setTimeout(()=>{ cp.classList.remove("ok"); cp.title="Copy name"; },1200); }catch{} return; }
   const k=e.target.closest("[data-k]"); if(k){ state.xpKind=k.dataset.k; render(); return; }
+  const u=e.target.closest("[data-used]"); if(u){ e.stopPropagation(); const v=state.shown[+u.dataset.used]; if(v){ USED.push(gameOf(v.p)); saveUsed(); hideTip(); render(); } return; }
+  if(e.target.closest(".used")){ e.stopPropagation(); return; }
+  if(e.target.id==="unhide"){ USED=[]; saveUsed(); render(); return; }
   const ph=e.target.closest("[data-ph]"); if(ph){ state.phSel=ph.dataset.ph; render(); return; }
   const pb=e.target.closest("#phBasis [data-v]"); if(pb){ state.phBasis=pb.dataset.v; localStorage.setItem("eslg:phBasis",state.phBasis); render(); return; }
   if(e.target.id==="more"){ state.limit+=50; render(); return; } const row=e.target.closest(".row[data-i]"); if(!row) return;
