@@ -851,7 +851,7 @@ function render(){
     return `<button class="bkbtn on" data-b="${id}" aria-pressed="true" style="--c:${B.color}">${LOGO(id)}<span class="nm">${B.label}<small>${all.length} lines</small></span><span class="ct">${edge}<small>WITH AN EDGE</small></span></button>`;
   }).join("");
   // game chips
-  const counts={}; for(const v of bookRows(state.book)) if(v.lean&&v.p.n>=(+state.vs||0)) counts[v.p.league]=(counts[v.p.league]||0)+1;
+  const counts={}; for(const v of bookRows(state.book)){ if(!(v.p.league in counts)) counts[v.p.league]=0; if(v.lean&&v.p.n>=(+state.vs||0)&&!isUsed(v.p)) counts[v.p.league]++; } // every game with lines, even at 0
   const games=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
   if(state.game!=="ALL"&&!games.includes(state.game)) state.game="ALL";
   const total=Object.values(counts).reduce((a,b)=>a+b,0);
