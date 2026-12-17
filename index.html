@@ -617,7 +617,7 @@ function makeProp(b){
 function compute(){
   const rows=[];
   for(const id of BOOK_IDS) if(!state.off.has(id)) for(const r of state.books[id]||[]){ if(!r.name) continue; const p=prep(r,id); if(p) rows.push(p); }
-  state.props=group(rows); VCACHE={}; HCACHE={};
+  state.props=group(rows); VCACHE={}; HCACHE={}; recordPP();
   trackOpens();
 }
 
@@ -974,6 +974,20 @@ function isUsed(p){ if(!USED.length) return false; const names=teamInfo(p).names
 function saveUsed(){ try{ localStorage.setItem("eslg:used",JSON.stringify(USED)); }catch{} VCACHE={}; }
 function histCell(p,line){ const a=histAvg(p); if(a==null) return '<span class="dash">–</span>';
   const d=Math.round((line-a)*10)/10; return `<span class="hv">${f1(a)}</span><span class="hd">${d>0?"+":d<0?"−":""}${f1(Math.abs(d))}</span>`; }
+// Record PrizePicks esports lines for our own history (only new or changed lines are sent)
+let recTimer=null;
+function recordPP(){ clearTimeout(recTimer); recTimer=setTimeout(()=>{
+  if(!WORKER_URL) return; let sent={}; try{ sent=JSON.parse(localStorage.getItem("eslg:phsent")||"{}"); }catch{}
+  const now=Date.now(), rows=[];
+  for(const r of state.books.pp||[]){ const lg=canonLeague(r.leagueRaw).league, g=PH_GAME[lg], sk=phStat(r.stat); if(!g||!sk||!r.start) continue;
+    const team=r.team||"", opp=r.opp||(r.match||"").replace(/^.*\bvs\.?\s+/i,""), win=winFor(team,opp,lg);
+    const k=`${g}|${phKey(r.name)}|${sk}|${r.start}`, sig=`${r.line}|${win??""}`; if(sent[k]?.s===sig) continue;
+    rows.push({game:g,pkey:phKey(r.name),name:r.name,team,opp,stat:sk,line:r.line,start:r.start,win}); sent[k]={s:sig,t:now}; }
+  for(const [k,v] of Object.entries(sent)) if(now-v.t>5*864e5) delete sent[k];
+  if(!rows.length) return;
+  fetch(`${WBASE()}/ph/record`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rows})})
+    .then(r=>r.ok&&localStorage.setItem("eslg:phsent",JSON.stringify(sent))).catch(()=>{});
+},3000); }
 function loadPH(){ if(PH||phLoading||!WORKER_URL) return; phLoading=true;
   getJSON(`${WBASE()}/ph/history.json`).then(j=>{ PH=j; HCACHE={}; render(); }).catch(()=>{ phLoading=false; }); }
 const PH_GAME={CS2:"cs2",DOTA2:"dota2",LOL:"lol",VAL:"val"};
