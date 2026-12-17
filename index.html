@@ -220,6 +220,8 @@ svg.lc{display:block;overflow:visible;margin-top:10px}
 .row:hover .pill,.row[aria-expanded="true"] .pill{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 14px 1px color-mix(in srgb,var(--glow,#7a7a9a) 75%,transparent);filter:brightness(1.12)}
 .lean{font-weight:800;font-size:13px;letter-spacing:.3px}
 .lean.o{color:#4ade80}.lean.u{color:#f87171}
+.hv{display:block;font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.hd{display:block;font-size:12.5px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
 .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18);margin-right:7px;vertical-align:1px;font-style:normal}
 .lean{position:relative}
 .lean .cdot{position:absolute;top:-6px;right:-10px;margin:0;width:7px;height:7px}
@@ -607,7 +609,7 @@ function makeProp(b){
 function compute(){
   const rows=[];
   for(const id of BOOK_IDS) if(!state.off.has(id)) for(const r of state.books[id]||[]){ if(!r.name) continue; const p=prep(r,id); if(p) rows.push(p); }
-  state.props=group(rows); VCACHE={};
+  state.props=group(rows); VCACHE={}; HCACHE={};
   trackOpens();
 }
 
@@ -632,6 +634,7 @@ function apply(j){
   for(const id of BOOK_IDS){ if(id==="pp"&&state.ppVia==="browser") continue; if(j[id]){ state.books[id]=j[id]; state.at[id]=j[id+"At"]; } }
   state.errors=j.errors||{};
   if(j.odds) state.tp=j.odds;
+  loadPH(); // history for the Hist column (once)
   if(state.books.sl) applySlNames();
   compute(); render();
 }
@@ -774,7 +777,7 @@ const LOGO=id=>`<span class="logo" style="background:${LOGO_BG[id]||BOOKS[id].co
 function activeBooks(){ return BOOK_IDS.filter(id=>!state.off.has(id)&&(state.books[id]||[]).length); }
 function cols(){ return window.matchMedia("(max-width:700px)").matches
   ? `minmax(0,1.7fr) 56px 56px 58px`
-  : `minmax(170px,2fr) minmax(140px,1.5fr) 100px 100px 70px 80px`; }
+  : `minmax(170px,2fr) minmax(140px,1.5fr) 100px 100px 70px 80px 92px`; }
 /* The selected book's line vs the average of every other book (fair lines where there are odds) */
 function view(p, id){
   const me=p.books[id]; if(!me) return null;
@@ -845,7 +848,7 @@ function render(){
   // table
   const gt=cols(), B=BOOKS[state.book]||{label:"",color:"#555"};
   $("#head").style.gridTemplateColumns=gt;
-  $("#head").innerHTML=`<div>Player</div><div class="colProp">Prop</div><div class="c" title="${B.label}" aria-label="${B.label}">${BOOKS[state.book]?LOGO(state.book):B.label}</div><div class="c">${state.vs==="one"?LOGO(rival(state.book)):"Avg"}</div><div class="c colProp">Gap ${state.mode==="pct"?"%":""}</div><div class="c">Lean</div>`;
+  $("#head").innerHTML=`<div>Player</div><div class="colProp">Prop</div><div class="c" title="${B.label}" aria-label="${B.label}">${BOOKS[state.book]?LOGO(state.book):B.label}</div><div class="c">${state.vs==="one"?LOGO(rival(state.book)):"Avg"}</div><div class="c colProp">Gap ${state.mode==="pct"?"%":""}</div><div class="c">Lean</div><div class="c colProp">Hist</div>`;
   const r=rows();
   $("#tabs").innerHTML=`<button data-t="lines" aria-pressed="${state.tab!=="corr"&&state.tab!=="hist"}">Lines</button><button data-t="corr" aria-pressed="${state.tab==="corr"}">Correlation<em>${pairs(r).length}</em></button><button data-t="hist" aria-pressed="${state.tab==="hist"}">History</button>`;
   $(".board").classList.toggle("corr",state.tab==="corr");
@@ -874,6 +877,7 @@ function render(){
       <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg" ${state.vs==="one"?`style="background:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color};--glow:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color}"`:""}>${fmt(+v.avg.toFixed(1))}</span>${state.vs==="one"?"":`<span class="sub2">${v.n} book${v.n>1?"s":""}</span>`}`}</div>
       <div class="c colProp"><span class="gapn">${g||'<span class="dash">–</span>'}</span></div>
       <div class="c">${v.lean?`<span class="lean ${v.lean==="OVER"?"o":"u"}">${v.consensus?`<i class="cdot" title="All ${v.consensus.n} other books are ${v.lean==="UNDER"?"lower":"higher"}"></i>`:""}${v.lean}</span>`:'<span class="dash">–</span>'}${v.lean?`<span class="sub2" style="position:static">${g}</span>`.replace('class="sub2"','class="sub2 mob"'):""}</div>
+      <div class="c colProp">${histCell(p, me.line)}</div>
     </div>${state.open===p.id?`<div class="xp">${matchView(v)}</div>`:""}`; }).join("")+(r.length>shown.length?`<button class="more" id="more"><span class="spin"></span>Loading more… ${r.length-shown.length} left</button>`:"");
   state.shown=shown;
   // load the next 50 when you scroll near the bottom
@@ -945,7 +949,17 @@ function renderCorr(r, B){
       <div class="pe ${x.ev<0?"neg":""}" title="Expected value of a 2-pick at 3x">${x.ev>=0?"+":""}${(x.ev*100).toFixed(1)}%</div></div>`).join("");
 }
 /* ---------- History: line history, expected line from win %, gap and pick ---------- */
-let PH=null, phLoading=false;
+let PH=null, phLoading=false, HCACHE={};
+// Small history read for the Lines tab: average of the last 5 lines and how far today's line is from it
+function histAvg(p){
+  if(!PH) return null; if(p.id in HCACHE) return HCACHE[p.id];
+  const g=PH_GAME[p.league], sk=phStat(p.stat); let a=null;
+  if(g&&sk){ const h=PH.games[g]?.[phKey(p.player)], L=h?.s?.[sk]; if(L?.length) a=meanOf(L.slice(0,5).map(x=>x[2])); }
+  return HCACHE[p.id]=a; }
+function histCell(p,line){ const a=histAvg(p); if(a==null) return '<span class="dash">–</span>';
+  const d=Math.round((line-a)*10)/10; return `<span class="hv">${f1(a)}</span><span class="hd">${d>0?"+":d<0?"−":""}${f1(Math.abs(d))}</span>`; }
+function loadPH(){ if(PH||phLoading||!WORKER_URL) return; phLoading=true;
+  getJSON(`${WBASE()}/ph/history.json`).then(j=>{ PH=j; HCACHE={}; render(); }).catch(()=>{ phLoading=false; }); }
 const PH_GAME={CS2:"cs2",DOTA2:"dota2",LOL:"lol",VAL:"val"};
 const phKey=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,"");
 const teamKey=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\b(esports?|gaming|cs|team|clan)\b/g,"").replace(/[^a-z0-9]/g,"");
@@ -1018,7 +1032,7 @@ const abbrT=n=>{ n=String(n||"").trim(); const w=n.split(/\s+/); return (n.lengt
 function renderHist(){
   $("#head").style.gridTemplateColumns=""; $("#head").innerHTML="";
   if(!PH){ $("#list").innerHTML=`<div class="empty"><span class="spin"></span></div>`;
-    if(!phLoading){ phLoading=true; getJSON(`${WBASE()}/ph/history.json`).then(j=>{ PH=j; render(); }).catch(()=>{ phLoading=false; $("#list").innerHTML=`<div class="empty"><b>Couldn't load history</b></div>`; }); }
+    loadPH();
     return; }
   const all=phEntries(), scored=all.map(e=>({e,s:phScore(e)}));
   const ranked=scored.filter(x=>x.s!=null).sort((a,b)=>Math.abs(b.s)-Math.abs(a.s));
