@@ -345,7 +345,57 @@ html.tide .xpk{border-radius:999px}
   .who .prop{display:block;margin-top:3px}
   .pill{min-width:0;padding:0 6px;font-size:13px}
 }
-@media(min-width:701px){.who .prop{display:none}.sub2.mob{display:none}}
+@media(min-width:701px){.who .prop{display:none}.sub2.mob{display:none}.lchip{display:none}.bi{display:none}}
+.lchip{position:relative;display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 7px;border-radius:7px;font-weight:800;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lchip.o{color:#4ade80;background:rgba(74,222,128,.13)}.lchip.u{color:#f87171;background:rgba(248,113,113,.13)}
+.lchip .cdot{position:absolute;top:-4px;right:-4px;margin:0;width:7px;height:7px}
+@media(max-width:700px){
+  .wrap{padding:12px 10px 40px}
+  header{flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:10px}
+  header>div:first-child{flex:1;min-width:0}
+  h1{font-size:19px;white-space:nowrap}
+  .hbtns{display:contents}
+  .hrow{gap:6px}
+  .hrow .btn{height:32px;width:34px;padding:0;display:grid;place-items:center}
+  .hrow .bt{display:none}
+  .seg button{height:30px;min-width:30px;padding:0 9px;font-size:13px}
+  #mode button{padding:0 8px}
+  .meta{order:3;width:100%;justify-content:flex-start;gap:8px}
+  .upd,.live{font-size:11px}
+  .picker{flex-wrap:nowrap;gap:8px;overflow-x:auto;margin:0 -10px 10px;padding:7px 10px 2px;scrollbar-width:none}
+  .picker::-webkit-scrollbar{display:none}
+  .bkbtn,.bkbtn.on{flex:none;height:44px;width:44px;min-width:0;padding:0;border-radius:11px;display:grid;place-items:center}
+  .bkbtn .logo,.bkbtn.on .logo{width:26px;height:26px;font-size:12px}
+  .bkbtn.on .nm,.bkbtn.on .ct small{display:none}
+  .bkbtn.on .ct{position:absolute;top:-6px;right:-6px;margin:0;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#22c55e;color:#04140a;font-size:10.5px;display:grid;place-items:center}
+  .bkbtn .bdg{top:-5px;right:-5px}
+  .filters{gap:6px;margin-bottom:8px}
+  .filters .tabs{order:0;flex:1 1 100%;display:flex}
+  .filters .tabs button{flex:1;padding:0 6px}
+  .filters .tabs em{display:none}
+  #games{order:1;flex:1 1 90px;min-width:0;height:32px;font-size:13px;padding:0 6px}
+  .shelf{order:2;flex:none;padding:2px;border-radius:9px}
+  .shelf .seg button{height:28px;min-width:0;padding:0 8px}
+  .shelf .seg button .logo{width:18px;height:18px}
+  .sw{order:4;margin-left:0;font-size:12px;gap:6px}
+  .bkset{order:5}
+  .filters input[type=search]{order:3;flex:1 1 150px;min-width:0;width:auto;height:32px}
+  .row{padding:10px;gap:6px}
+  .head{font-size:12px}
+  .who b{white-space:nowrap;font-size:14px}
+  .who .tag{font-size:10px;padding:1px 5px;margin-left:5px}
+  .who .mt2,.who .prop{font-size:11.5px}
+  .row .lean,.sub2.mob,.c .sub2{display:none}
+  .slip{grid-template-columns:16px minmax(0,1fr);gap:8px;padding:10px}
+  .slh{padding:12px 10px 4px}
+  .sld,.sls{padding-left:12px}
+  .sl{grid-template-columns:minmax(0,1fr) 50px 66px;gap:6px;padding:3px 4px}
+  .sl .lean{display:none}.sl .lchip{justify-self:end}
+  .sln b{font-size:14px}.sln .tag{font-size:10px;padding:1px 5px}
+  .sl .pill{height:26px;font-size:13px}
+  .slo{gap:10px}.slo span{font-size:17px}
+  .ppgo{margin:0 0 0 auto;height:30px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bkbtn:hover,.btn:hover{transform:none!important}}
 /* Midnight Tide look (Settings > Look) */
 html.tide{--bg:#06141b;--card:#0a1d26;--line:#16323d;--hover:#0d2631;--text:#e6f6f8;--muted:#7fa3ad;--pp:#8b5cf6;--accent:#06b6d4;--accent2:#22d3ee;--onacc:#032029;
@@ -366,8 +416,8 @@ html.tide .cdot,html.tide .live .ld.on{background:#2dd4bf;box-shadow:0 0 0 3px r
     </div>
     <div class="hbtns">
       <div class="hrow"><div class="seg" id="mode"><button data-v="num" aria-pressed="true" title="Gap in points">#</button><button data-v="pct" aria-pressed="false" title="Gap in percent">%</button></div>
-      <button class="btn primary" id="refresh">Refresh</button>
-      <button class="btn" id="settingsBtn">Settings</button></div>
+      <button class="btn primary" id="refresh" aria-label="Refresh"><span class="bt">Refresh</span><svg class="bi" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      <button class="btn" id="settingsBtn" aria-label="Settings"><span class="bt">Settings</span><svg class="bi" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
       <div class="meta"><span class="upd" id="updated"></span><span class="live" id="liveTabs"></span></div>
     </div>
   </header>
@@ -759,7 +809,7 @@ function render(){
       <div class="c">${arw}<span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span>${me.fair!=null?`<span class="sub2">line ${fmt(me.line)}</span>`:""}</div>
       <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg" ${state.vs==="one"?`style="background:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color};--glow:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color}"`:""}>${fmt(+v.avg.toFixed(1))}</span>${state.vs==="one"?sideArw(p.books[rival(state.book)]):`<span class="sub2">${v.n} book${v.n>1?"s":""}</span>`}`}</div>
       <div class="c colProp"><span class="gapn">${g||'<span class="dash">–</span>'}</span></div>
-      <div class="c">${v.lean?`<span class="lean ${v.lean==="OVER"?"o":"u"}">${v.consensus?`<i class="cdot" title="All ${v.consensus.n} other books are ${v.lean==="UNDER"?"lower":"higher"}"></i>`:""}${v.lean}</span>`:'<span class="dash">–</span>'}${v.lean?`<span class="sub2" style="position:static">${g}</span>`.replace('class="sub2"','class="sub2 mob"'):""}</div>
+      <div class="c">${v.lean?`<span class="lean ${v.lean==="OVER"?"o":"u"}">${v.consensus?`<i class="cdot" title="All ${v.consensus.n} other books are ${v.lean==="UNDER"?"lower":"higher"}"></i>`:""}${v.lean}</span>`:'<span class="dash">–</span>'}${v.lean?lchip(v,g):""}</div>
       <div class="c colProp"><label class="used" title="Used: hide this game"><input type="checkbox" data-used="${i}"></label></div>
     </div>${state.open===p.id?`<div class="xp">${matchView(v)}</div>`:""}`; }).join("")+(r.length>shown.length?`<button class="more" id="more"><span class="spin"></span>Loading more… ${r.length-shown.length} left</button>`:"")
     +(USED.length?`<button class="unhide" id="unhide">${USED.length} used game${USED.length>1?"s":""} hidden · Show</button>`:"");
@@ -849,7 +899,7 @@ function renderSlips(r, B){
   const leg=v=>{ const i=state.cviews.push(v)-1, me=v.me;
     return `<div class="sl" data-cv="${i}"><span class="sln"><b>${esc(v.p.player)}</b><span class="tag">${esc(GAME_NAMES[v.p.league]||v.p.league)}</span>${copyBtn(v.p.player)}</span>
       <span class="slp">${esc(v.p.stat)}</span><span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span>
-      <span class="sla">${fmt(+v.avg.toFixed(1))}</span><span class="lean ${v.lean==="OVER"?"o":"u"}">${v.lean}${v.consensus?'<i class="cdot"></i>':""}</span></div>`; };
+      <span class="sla">${fmt(+v.avg.toFixed(1))}</span><span class="lean ${v.lean==="OVER"?"o":"u"}">${v.lean}${v.consensus?'<i class="cdot"></i>':""}</span>${lchip(v,state.mode==="num"?fmt(v.gap):v.pct+"%")}</div>`; };
   const card=(s,k,n)=>{ const legs=s.duos.flatMap(d=>d.legs).concat(s.single?[s.single]:[]), link=ppLink(legs);
     return `<div class="slip"><span class="slk">${k+1}</span><div class="sllegs">${s.duos.map(d=>`<div class="sld">${d.legs.map(leg).join("")}</div>`).join("")}${s.single?`<div class="sls">${leg(s.single)}</div>`:""}</div>
       <div class="slo"><span title="Chance all ${n} hit">${(s.p*100).toFixed(1)}%</span><em class="${s.ev<0?"neg":""}" title="${n}-pick Power Play at ${PAY[n]}x">${s.ev>=0?"+":""}${(s.ev*100).toFixed(0)}% EV</em>
@@ -896,6 +946,7 @@ function isUsed(p){ if(!USED.length) return false; const names=teamInfo(p).names
   return USED.some(u=>u.league===p.league&&(!u.start||!s||Math.abs(u.start-s)<36*3600e3)&&u.teams.some(a=>names.some(n=>sameTeam(a,n)))); }
 function saveUsed(){ try{ localStorage.setItem("eslg:used",JSON.stringify(USED)); }catch{} VCACHE={}; }
 // Gray arrow on a one-sided line: above the pill for over only, below it for under only
+const lchip=(v,g)=>`<span class="lchip ${v.lean==="OVER"?"o":"u"}">${v.lean==="OVER"?"▲":"▼"} ${g}${v.consensus?'<i class="cdot"></i>':""}</span>`;
 const sideArw=r=>r?.side==="over"?`<i class="arw" title="Only the over">▲</i>`:r?.side==="under"?`<i class="arw dn" title="Only the under">▼</i>`:"";
 function histCell(p,line){ const a=histAvg(p); if(a==null) return '<span class="dash">–</span>';
   const d=Math.round((line-a)*10)/10; return `<span class="hv">${f1(a)}</span><span class="hd">${d>0?"+":d<0?"−":""}${f1(Math.abs(d))}</span>`; }
