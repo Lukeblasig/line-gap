@@ -135,6 +135,32 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .pe{text-align:center;font-weight:800;font-size:15px;color:#4ade80;font-variant-numeric:tabular-nums}
 .pair:hover .tag{background:var(--taglit);color:var(--taglitfg);box-shadow:0 0 12px var(--tagglow)}
 @media(max-width:700px){.cg{display:none}.pair{grid-template-columns:minmax(0,1fr) 52px 52px 56px}.pm{grid-column:1/-1;grid-row:auto}.pe,.pp{grid-column:auto;grid-row:auto;text-align:left}.cr .c:nth-child(7){display:none}.cr .colProp,.cr .c:nth-child(5){display:none}.cr>div{grid-row:auto!important}}
+/* Slips tab */
+.slh{padding:16px 18px 6px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.slip{display:grid;grid-template-columns:30px minmax(0,1fr) 150px;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);transition:background .15s}
+.slip:hover{background:var(--hover)}
+.slip:hover .tag{background:var(--taglit);color:var(--taglitfg);box-shadow:0 0 12px var(--tagglow)}
+.slk{font-weight:800;color:var(--muted);font-size:14px}
+.sllegs{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sld,.sls{position:relative;padding-left:14px}
+.sld::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:8px;border:2px solid #22c55e;border-right:0;border-radius:7px 0 0 7px}
+.sls::before{content:"";position:absolute;left:3px;top:50%;width:5px;height:5px;border-radius:50%;background:var(--muted);transform:translateY(-50%)}
+.sl{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(120px,1fr) 64px 52px 74px;gap:10px;align-items:center;padding:4px 8px;border-radius:8px}
+.sl:hover{background:var(--hv)}
+.sl:hover .pill{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 14px 1px color-mix(in srgb,var(--glow,#7a7a9a) 75%,transparent);filter:brightness(1.12)}
+.sln{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}.sln b{font-weight:700}
+.sln .tag{margin-left:2px}
+.slp{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sla{text-align:center;font-weight:700;font-size:13px;color:var(--avgtxt);font-variant-numeric:tabular-nums}
+.sl .lean{justify-self:center}
+.board.corr .head:empty{display:none}
+.slo{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.slo span{font-weight:800;font-size:20px;color:#4ade80;font-variant-numeric:tabular-nums}
+.slo em{font-style:normal;font-weight:700;font-size:12.5px;color:#4ade80}.slo em.neg{color:#f87171}
+.ppgo{margin-top:4px;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 6px;border-radius:999px;background:var(--pp);color:#fff;font-weight:800;font-size:13px;text-decoration:none;transition:transform .14s,box-shadow .14s}
+.ppgo:hover{transform:translateY(-1px);box-shadow:0 6px 18px color-mix(in srgb,var(--pp) 50%,transparent)}
+.ppgo .logo{width:22px;height:22px}
+@media(max-width:800px){.slip{grid-template-columns:22px minmax(0,1fr)}.slo{grid-column:2;flex-direction:row;align-items:center;gap:12px}.sl{grid-template-columns:minmax(0,1fr) 56px 66px}.slp,.sla{display:none}}
 /* History tab */
 .board.hist .head{display:none}
 .ph{display:grid;grid-template-columns:330px minmax(0,1fr);min-height:520px}
@@ -400,7 +426,7 @@ const store = {
   get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } },
   set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
 };
-const state = { udSport:"", mode:"num", game:"ALL", q:"", min:0, mviews:{}, tp:[], phSel:null, phBasis:localStorage.getItem("eslg:phBasis")||"exp", mix:localStorage.getItem("eslg:mix")!=="0", cviews:[], tab:localStorage.getItem("eslg:tab")||"lines", vs:localStorage.getItem("eslg:vs")||"all", off:new Set(JSON.parse(localStorage.getItem("eslg:off")||"[]")), minBooks:+(localStorage.getItem("eslg:minBooks")||2), book:localStorage.getItem("eslg:book")||"pp", limit:50,
+const state = { udSport:"", mode:"num", game:"ALL", q:"", min:0, mviews:{}, tp:[], phSel:null, phBasis:localStorage.getItem("eslg:phBasis")||"exp", mix:localStorage.getItem("eslg:mix")!=="0", cviews:[], tab:(t=>t==="corr"?"slips":t)(localStorage.getItem("eslg:tab")||"lines"), vs:localStorage.getItem("eslg:vs")||"all", off:new Set(JSON.parse(localStorage.getItem("eslg:off")||"[]")), minBooks:+(localStorage.getItem("eslg:minBooks")||2), book:localStorage.getItem("eslg:book")||"pp", limit:50,
   books:{}, at:{}, errors:{}, props:[], loading:false, addon:null };
 
 /*PARSERS*/
@@ -707,10 +733,10 @@ function render(){
   $("#head").style.gridTemplateColumns=gt;
   $("#head").innerHTML=`<div>Player</div><div class="colProp">Prop</div><div class="c" title="${B.label}" aria-label="${B.label}">${BOOKS[state.book]?LOGO(state.book):B.label}</div><div class="c">${state.vs==="one"?LOGO(rival(state.book)):"Avg"}</div><div class="c colProp">Gap ${state.mode==="pct"?"%":""}</div><div class="c">Lean</div><div></div>`;
   const r=rows();
-  $("#tabs").innerHTML=`<button data-t="lines" aria-pressed="${state.tab!=="corr"&&state.tab!=="hist"}">Lines</button><button data-t="corr" aria-pressed="${state.tab==="corr"}">Correlation<em>${pairs(r).length}</em></button><button data-t="hist" aria-pressed="${state.tab==="hist"}">History</button>`;
-  $(".board").classList.toggle("corr",state.tab==="corr");
+  $("#tabs").innerHTML=`<button data-t="lines" aria-pressed="${state.tab!=="slips"&&state.tab!=="hist"}">Lines</button><button data-t="slips" aria-pressed="${state.tab==="slips"}">Slips</button><button data-t="hist" aria-pressed="${state.tab==="hist"}">History</button>`;
+  $(".board").classList.toggle("corr",state.tab==="slips");
   $(".board").classList.toggle("hist",state.tab==="hist");
-  if(state.tab==="corr") return renderCorr(r, B);
+  if(state.tab==="slips") return renderSlips(r, B);
   if(state.tab==="hist") return renderHist();
   if(!r.length){
     if(state.loading||!books.length){ // skeleton rows only while lines are still on the way
@@ -782,6 +808,54 @@ function pairs(r){
     out.push({a:a.v, b:b.v, team:a.team||b.team, opp:a.opp||b.opp, p:o.p, ev:o.ev});
   }
   return out.sort((x,y)=>y.ev-x.ev);
+}
+/* ---------- Slips: 4-mans (two same-team duos from two games) and 3-mans (a duo + one Dota line) ---------- */
+const DUO_LG=new Set(["CS2","VAL","LOL"]);
+const PAY={3:5,4:10}; // PrizePicks Power Play payouts
+function gameKeyOf(v){ const ti=teamInfo(v.p); return [tnorm(ti.team),tnorm(ti.opp)].filter(Boolean).sort().join("~")+"|"+(v.p.start||"").slice(0,10); }
+function duoList(r){
+  const ok=r.filter(v=>DUO_LG.has(v.p.league)&&v.me&&v.avg!=null&&v.lean);
+  const byTeam=new Map();
+  for(const v of ok){ const ti=teamInfo(v.p), team=tnorm(ti.team); if(!team) continue;
+    let key=[...byTeam.keys()].find(k=>sameTeam(k.split("@")[0],team)&&Math.abs(+k.split("@")[1]-(Date.parse(v.p.start)||0))<=90*60e3);
+    if(!key){ key=`${team}@${Date.parse(v.p.start)||0}`; byTeam.set(key,[]); } byTeam.get(key).push(v); }
+  const out=[];
+  for(const list of byTeam.values()) for(let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++){
+    const a=list[i], b=list[j];
+    if(a.p.player===b.p.player||a.lean!==b.lean) continue;
+    if(state.mix&&isHS(a)===isHS(b)) continue;
+    const o=pairOdds(a,b); if(o.p<0.3) continue;
+    out.push({legs:[a,b], p:o.p, dots:(a.consensus?1:0)+(b.consensus?1:0), game:gameKeyOf(a), team:teamInfo(a.p).team});
+  }
+  return out.sort((x,y)=>y.p-x.p).slice(0,40);
+}
+function buildSlips(r){
+  const D=duoList(r), four=[], three=[];
+  for(let i=0;i<D.length;i++) for(let j=i+1;j<D.length;j++){ const a=D[i], b=D[j]; if(a.game===b.game) continue;
+    const p=a.p*b.p; four.push({duos:[a,b], p, ev:PAY[4]*p-1, dots:a.dots+b.dots}); }
+  const dota=r.filter(v=>v.p.league==="DOTA2"&&v.me&&v.avg!=null&&v.lean&&v.pct>=4);
+  for(const d of D) for(const s of dota){ const p=d.p*legP(s); three.push({duos:[d], single:s, p, ev:PAY[3]*p-1, dots:d.dots+(s.consensus?1:0)}); }
+  const rank=(x,y)=>y.ev-x.ev||y.dots-x.dots;
+  const cap=(list,n)=>{ const used=new Map(), out=[]; for(const s of list.sort(rank)){ const ks=s.duos.map(d=>d.legs.map(l=>l.p.id).join("+"));
+      if(ks.some(k=>(used.get(k)||0)>=2)) continue; ks.forEach(k=>used.set(k,(used.get(k)||0)+1)); out.push(s); if(out.length>=n) break; } return out; };
+  return { four:cap(four,12), three:cap(three,8) };
+}
+const ppLink=legs=>{ if(state.book!=="pp"||legs.some(v=>!v.p.books.pp?.pid)) return null;
+  return "https://app.prizepicks.com/?projections="+legs.map(v=>`${v.p.books.pp.pid}-${v.lean==="OVER"?"o":"u"}-${v.p.books.pp.line}`).join(","); };
+function renderSlips(r, B){
+  const S=buildSlips(r); state.cviews=[];
+  $("#head").style.gridTemplateColumns=""; $("#head").innerHTML="";
+  const dark=state.book==="ud"||state.book==="pl"?"#1c1400":"#fff";
+  const leg=v=>{ const i=state.cviews.push(v)-1, me=v.me;
+    return `<div class="sl" data-cv="${i}"><span class="sln"><b>${esc(v.p.player)}</b><span class="tag">${esc(GAME_NAMES[v.p.league]||v.p.league)}</span>${copyBtn(v.p.player)}</span>
+      <span class="slp">${esc(v.p.stat)}</span><span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span>
+      <span class="sla">${fmt(+v.avg.toFixed(1))}</span><span class="lean ${v.lean==="OVER"?"o":"u"}">${v.lean}${v.consensus?'<i class="cdot"></i>':""}</span></div>`; };
+  const card=(s,k,n)=>{ const legs=s.duos.flatMap(d=>d.legs).concat(s.single?[s.single]:[]), link=ppLink(legs);
+    return `<div class="slip"><span class="slk">${k+1}</span><div class="sllegs">${s.duos.map(d=>`<div class="sld">${d.legs.map(leg).join("")}</div>`).join("")}${s.single?`<div class="sls">${leg(s.single)}</div>`:""}</div>
+      <div class="slo"><span title="Chance all ${n} hit">${(s.p*100).toFixed(1)}%</span><em class="${s.ev<0?"neg":""}" title="${n}-pick Power Play at ${PAY[n]}x">${s.ev>=0?"+":""}${(s.ev*100).toFixed(0)}% EV</em>
+      ${link?`<a class="ppgo" href="${link}" target="_blank" rel="noopener" title="Open this slip on PrizePicks">${LOGO("pp")}Play</a>`:""}</div></div>`; };
+  const sec=(t,list,n)=>`<div class="slh">${t}</div>`+(list.length?list.map((s,k)=>card(s,k,n)).join(""):`<div class="empty"><b>0 slips found</b></div>`);
+  $("#list").innerHTML=sec("4-man",S.four,4)+sec("3-man",S.three,3);
 }
 function renderCorr(r, B){
   const P=pairs(r); state.cviews=[];
@@ -1077,7 +1151,7 @@ if(window.matchMedia("(hover:hover)").matches){
   $("#list").addEventListener("mouseover",e=>{
     const hs=e.target.closest("[data-hst]");
     if(hs){ if(hs!==lastTip){ lastTip=hs; showHistTip(hs); } return; }
-    const cv=e.target.closest(".cr[data-cv]");
+    const cv=e.target.closest(".cr[data-cv],.sl[data-cv]");
     if(cv){ if(cv!==lastTip){ lastTip=cv; showTipFor(state.cviews[+cv.dataset.cv], cv.querySelector(".pill")); } return; }
     const m=e.target.closest(".mrow[data-pid]"), row=m?null:e.target.closest(".row[data-i]"), el=m||row;
     if(!el){ if(e.target.closest(".xp")){ hideTip(); lastTip=null; } return; }
