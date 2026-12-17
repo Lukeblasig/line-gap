@@ -227,7 +227,12 @@ svg.lc{display:block;overflow:visible;margin-top:10px}
 .hst{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px;font-size:12.5px;color:var(--muted)}
 .hst-l{font-weight:700;margin-right:2px}
 .hst-p{min-width:34px;text-align:center;padding:3px 7px;border-radius:999px;background:var(--hv);color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
-.hst-a{margin-left:8px}.hst-a b,.hst-d b{color:var(--text)}
+.hst-a{margin-left:4px}.hst-a b,.hst-d b{color:var(--text)}
+.hst{cursor:default;padding:4px 8px;border-radius:9px;display:inline-flex;transition:background .14s}
+.hst:hover{background:var(--hv)}
+.worm{display:block}
+.tip.wide{width:560px}
+.hst-k{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:2px 0 0}
 .hst-d{margin-left:8px}.hst-d em{font-style:normal;font-weight:800;color:var(--text);margin-left:4px}
 .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18);margin-right:7px;vertical-align:1px;font-style:normal}
 .lean{position:relative}
@@ -943,7 +948,17 @@ function showTipFor(v, anchor){
   const x=a.left-w/2+a.width/2, y=Math.max(8,a.top-hh-8); // always above the row
   tip.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px"; tip.style.top=y+"px";
 }
-function hideTip(){ $("#tip").classList.remove("on"); }
+// Full line history chart in the hover card
+function showHistTip(el){ const d=state.hstData; if(!d) return;
+  const games=d.H.slice(0,9).reverse().map(x=>({date:x[0],opp:x[1],line:x[2],win:x[3]}));
+  if(d.now!=null){ const t=new Date(); games.push({date:`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`,opp:abbrT(d.opp),line:d.now,win:d.win,next:true}); }
+  const exp=expLine(d.H,d.win,PH.coef[d.g]?.[d.sk]), tip=$("#tip");
+  tip.classList.add("wide");
+  tip.innerHTML=`<h4>Line history</h4><div class="hst-k">${exp!=null?`<span><i class="k exp"></i>expected ${f1(exp)}</span>`:""}<span><i class="k avg"></i>usual ${f1(d.usual)}</span></div>${phChart(games,exp,d.usual,520)}`;
+  tip.classList.add("on");
+  const a=el.getBoundingClientRect(), w=tip.offsetWidth, hh=tip.offsetHeight;
+  tip.style.left=Math.max(8,Math.min(a.left,innerWidth-w-8))+"px"; tip.style.top=Math.max(8,a.top-hh-8)+"px"; }
+function hideTip(){ $("#tip").classList.remove("wide"); $("#tip").classList.remove("on"); }
 /* ---------- The match: both teams' players on the same prop ---------- */
 const tnorm=s=>String(s||"").toLowerCase().replace(/\s+maps?\s*[\d\-+ ]+$/,"").replace(/[^a-z0-9]/g,"");
 const sameTeam=(a,b)=>!!a&&!!b&&(a===b||(a.length>=3&&b.length>=3&&(a.startsWith(b)||b.startsWith(a))));
@@ -997,12 +1012,18 @@ function matchView(v){
   const duoHTML=duo?`<div class="duo"><div class="duo-rows">${line(v)}${line(duo.qv)}</div>
       <div class="duo-odds"><span title="Chance both hit">${(duo.p*100).toFixed(1)}%</span><em class="${duo.ev<0?"neg":""}" title="2-pick at 3x">${duo.ev>=0?"+":""}${(duo.ev*100).toFixed(1)}% EV</em></div></div>`:"";
   const rest=l=>sortL(l).filter(x=>!duo||(x!==duo.qv&&x.p!==p));
-  // Light history for the clicked line: last 5 lines, their average, and today vs that average
+  // Recent lines for the clicked prop: a small worm line, the usual line and today vs usual. Hover for the full chart.
   let hist="";
   if(PH){ const g=PH_GAME[p.league], sk=phStat(p.stat), H=g&&sk?PH.games[g]?.[phKey(p.player)]?.s?.[sk]:null;
-    if(H?.length){ const last=H.slice(0,5), a=meanOf(last.map(x=>x[2])), now=v.me?.line, d=now==null?null:Math.round((now-a)*10)/10;
-      hist=`<div class="hst"><span class="hst-l">Last ${last.length}</span>${last.slice().reverse().map(x=>`<span class="hst-p" title="${esc(x[0])}${x[1]?" vs "+esc(x[1]):""}${x[3]!=null?" · "+Math.round(x[3])+"% to win":""}">${x[2]}</span>`).join("")}
-        <span class="hst-a">avg <b>${f1(a)}</b></span>${d!=null?`<span class="hst-d">today <b>${now}</b> <em class="${d>0?"up":d<0?"dn":""}">${d>0?"+":d<0?"−":""}${f1(Math.abs(d))}</em></span>`:""}</div>`; } }
+    if(H?.length){ const last=H.slice(0,5), usual=meanOf(last.map(x=>x[2])), now=v.me?.line, d=now==null?null:Math.round((now-usual)*10)/10;
+      const pts=H.slice(0,10).reverse().map(x=>x[2]).concat(now!=null?[now]:[]);
+      const lo=Math.min(...pts), hi=Math.max(...pts), W=120, Hh=26, X=i=>pts.length<2?W/2:4+i*(W-8)/(pts.length-1), Y=y=>hi===lo?Hh/2:3+(hi-y)/(hi-lo)*(Hh-6);
+      const path=pts.map((y,i)=>(i?"L":"M")+X(i).toFixed(1)+","+Y(y).toFixed(1)).join("");
+      const ti=teamInfo(p), win=winFor(ti.team,ti.opp,p.league);
+      state.hstData={g,sk,H,now,win,usual,opp:ti.opp};
+      hist=`<div class="hst" data-hst="1"><span class="hst-l">Recent</span>
+        <svg class="worm" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" aria-hidden="true"><path d="${path}" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${now!=null?`<circle cx="${X(pts.length-1)}" cy="${Y(now)}" r="3.5" fill="#fff"/>`:""}</svg>
+        <span class="hst-a">usual <b>${f1(usual)}</b></span>${d!=null?`<span class="hst-d">today <b>${now}</b> <em>${d>0?"+":d<0?"−":""}${f1(Math.abs(d))}</em></span>`:""}</div>`; } }
   return `${hist}${duoHTML}<div class="teams">${block("Teammates",duo?rest(sides.a):sortL(sides.a),me.team)}${block("Opponents",sortL(sides.b),me.opp)}</div>`;
 }
 function openSheet(v){
@@ -1051,6 +1072,8 @@ $("#picker").addEventListener("click",e=>{ const b=e.target.closest("[data-b]")?
 if(window.matchMedia("(hover:hover)").matches){
   let lastTip=null;
   $("#list").addEventListener("mouseover",e=>{
+    const hs=e.target.closest("[data-hst]");
+    if(hs){ if(hs!==lastTip){ lastTip=hs; showHistTip(hs); } return; }
     const cv=e.target.closest(".cr[data-cv]");
     if(cv){ if(cv!==lastTip){ lastTip=cv; showTipFor(state.cviews[+cv.dataset.cv], cv.querySelector(".pill")); } return; }
     const m=e.target.closest(".mrow[data-pid]"), row=m?null:e.target.closest(".row[data-i]"), el=m||row;
