@@ -350,6 +350,7 @@ html.tide .xpk{border-radius:999px}
 .lchip{position:relative;display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 7px;border-radius:7px;font-weight:800;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lchip.o{color:#4ade80;background:rgba(74,222,128,.13)}.lchip.u{color:#f87171;background:rgba(248,113,113,.13)}
 .lchip .cdot{position:absolute;top:-4px;right:-4px;margin:0;width:7px;height:7px}
+@media(min-width:701px){.lchip{display:none}}
 @media(max-width:700px){
   .wrap{padding:12px 10px 40px}
   header{flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:10px}
@@ -883,7 +884,8 @@ function view(p, id){
   if(lean&&others.length>=2){ const d=others.map(x=>x-me.eff), minD=Math.min(...d.map(Math.abs));
     const sameSide=d.every(x=>x>0)||d.every(x=>x<0);
     if(sameSide&&minD>=Math.max(0.5,avg*0.025)&&Math.abs(diff)>=Math.max(0.75,avg*0.04)) consensus={n:others.length, at:+avg.toFixed(1)}; }
-  return { p, me, avg, n:others.length, gap:Math.abs(diff), pct: avg? +(Math.abs(diff)/avg*100).toFixed(1):0, lean, consensus };
+  const os=[...new Set((one?[p.books[rv]]:Object.entries(p.books).filter(([b])=>b!==id).map(([,r])=>r)).filter(r=>r&&(r.side==="over"||r.side==="under")).map(r=>r.side))];
+  return { p, me, avg, oside:os.length===1?os[0]:null, n:others.length, gap:Math.abs(diff), pct: avg? +(Math.abs(diff)/avg*100).toFixed(1):0, lean, consensus };
 }
 let VCACHE={}; // each book's rows, worked out once per data load
 // "Compare to": every other book, or just one rival (Underdog; PrizePicks when you're on Underdog)
@@ -964,7 +966,7 @@ function render(){
       <div class="who"><b>${esc(p.player)}<span class="tag">${esc(GAME_NAMES[p.league]||p.league)}</span>${copyBtn(p.player)}</b><span class="mt2">${esc(matchName(p.match))}${p.match&&p.start?" · ":""}${fmtTime(p.start)}</span><span class="prop">${esc(p.stat)}</span></div>
       <div class="prop colProp">${esc(p.stat)}</div>
       <div class="c">${arw}<span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span>${me.fair!=null?`<span class="sub2">line ${fmt(me.line)}</span>`:""}</div>
-      <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg" ${state.vs==="one"?`style="background:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color};--glow:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color}"`:""}>${fmt(+v.avg.toFixed(1))}</span>${state.vs==="one"?sideArw(p.books[rival(state.book)]):`<span class="sub2">${v.n} book${v.n>1?"s":""}</span>`}`}</div>
+      <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg" ${state.vs==="one"?`style="background:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color};--glow:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color}"`:""}>${fmt(+v.avg.toFixed(1))}</span>${state.vs==="one"?sideArw(p.books[rival(state.book)]):sideArw({side:v.oside})}`}</div>
       <div class="c colProp"><span class="gapn">${g||'<span class="dash">–</span>'}</span></div>
       <div class="c">${v.lean?`<span class="lean ${v.lean==="OVER"?"o":"u"}">${v.consensus?`<i class="cdot" title="All ${v.consensus.n} other books are ${v.lean==="UNDER"?"lower":"higher"}"></i>`:""}${v.lean}</span>`:'<span class="dash">–</span>'}${v.lean?lchip(v,g):""}</div>
       <div class="c colProp"><label class="used" title="Used: hide this game"><input type="checkbox" data-used="${i}"></label></div>
