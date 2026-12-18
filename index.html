@@ -223,6 +223,7 @@ svg.lc{display:block;overflow:visible;margin-top:10px}
 .bkmenu>span{display:block;color:var(--muted);font-size:13px;margin:2px 0 10px}
 .bkrow{display:flex;align-items:center;gap:10px;padding:6px 6px;border-radius:8px;cursor:pointer}
 .bkrow:hover{background:var(--hv)}
+.bkboth{display:flex;justify-content:space-between;margin:8px 0 0;padding:10px 6px 2px;border-top:1px solid var(--line);font-size:14px;font-weight:600}
 .bkrow input{width:16px;height:16px;accent-color:#3b6cff;margin:0}
 .bkrow .bkn{flex:1;font-weight:600}
 .bkrow em{font-style:normal;color:var(--muted);font-size:12px}
@@ -453,7 +454,7 @@ html.tide .cdot,html.tide .live .ld.on{background:#2dd4bf;box-shadow:0 0 0 3px r
     <select id="games" aria-label="Game"></select>
     <input id="q" type="search" placeholder="Search player or team" aria-label="Search">
     <label class="sw" title="Duos pair kills with headshots (PrizePicks pays more)"><input type="checkbox" id="mixSw"><i></i>K + HS</label>
-    <span class="bkset"><button class="gear" id="booksBtn" aria-label="Choose which books to compare" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button><div class="bkmenu" id="booksMenu" hidden><b>Book settings</b><span>Choose which books to compare</span><div id="booksList"></div></div></span>
+    <span class="bkset"><button class="gear" id="booksBtn" aria-label="Choose which books to compare" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button><div class="bkmenu" id="booksMenu" hidden><b>Book settings</b><span>Choose which books to compare</span><div id="booksList"></div><label class="sw bkboth"><span>Both sides only</span><input type="checkbox" id="bothSw"><i></i></label></div></span>
     <div class="shelf"><div class="seg" id="vsSeg"></div></div>
   </div>
 
@@ -896,6 +897,7 @@ function rows(){
   const need=+state.vs||0; // 3+ / 4+: the line is up at that many books, this one included
   let r=bookRows(state.book).filter(v=>v.lean&&v.p.n>=need&&!isUsed(v.p));
   if(state.game!=="ALL") r=r.filter(v=>v.p.league===state.game);
+  if(state.both) r=r.filter(v=>!v.oside&&v.me.side!=="over"&&v.me.side!=="under");
   if(state.q){ const q=state.q.toLowerCase(); r=r.filter(v=>(v.p.player||"").toLowerCase().includes(q)||(v.p.match||"").toLowerCase().includes(q)); }
   if(state.min>0) r=r.filter(v=>(state.mode==="num"?v.gap:v.pct)>=state.min);
   // biggest gap first; on a tie, the lowest line first (same gap = a bigger share of the line)
@@ -1346,6 +1348,8 @@ $("#themeSeg").addEventListener("click",e=>{ const v=e.target.closest("button")?
 syncTheme();
 window.__lg=state; // for debugging in the console
 $("#mixSw").checked=state.mix;
+state.both=localStorage.getItem("eslg:both")==="1"; $("#bothSw").checked=state.both;
+$("#bothSw").addEventListener("change",e=>{ state.both=e.target.checked; localStorage.setItem("eslg:both",state.both?"1":"0"); state.limit=50; render(); });
 $("#mixSw").addEventListener("change",e=>{ state.mix=e.target.checked; localStorage.setItem("eslg:mix",state.mix?"1":"0"); render(); });
 $("#tabs").addEventListener("click",e=>{ const t=e.target.closest("button")?.dataset.t; if(!t) return; state.tab=t; localStorage.setItem("eslg:tab",t); hideTip(); render(); });
 $("#booksBtn").addEventListener("click",e=>{ e.stopPropagation(); const m=$("#booksMenu"); m.hidden=!m.hidden; $("#booksBtn").setAttribute("aria-expanded",!m.hidden); if(!m.hidden) renderBooksMenu(); });
