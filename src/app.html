@@ -141,6 +141,8 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .slip:hover{background:var(--hover)}
 .slip:hover .tag{background:var(--taglit);color:var(--taglitfg);box-shadow:0 0 12px var(--tagglow)}
 .slk{font-weight:800;color:var(--muted);font-size:14px}
+.slt.soon{color:#fbbf24}
+.slt{grid-column:1/-1;margin-bottom:-4px;font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .sllegs{display:flex;flex-direction:column;gap:8px;min-width:0}
 .sld,.sls{position:relative;padding-left:14px}
 .sld::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:8px;border:2px solid #22c55e;border-right:0;border-radius:7px 0 0 7px}
@@ -905,7 +907,8 @@ function renderSlips(r, B){
       <span class="slp">${esc(v.p.stat)}</span><span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span>
       <span class="sla">${fmt(+v.avg.toFixed(1))}</span><span class="lean ${v.lean==="OVER"?"o":"u"}">${v.lean}${v.consensus?'<i class="cdot"></i>':""}</span>${lchip(v,state.mode==="num"?fmt(v.gap):v.pct+"%")}</div>`; };
   const card=(s,k,n)=>{ const legs=s.duos.flatMap(d=>d.legs).concat(s.single?[s.single]:[]), link=ppLink(legs);
-    return `<div class="slip"><span class="slk">${k+1}</span><div class="sllegs">${s.duos.map(d=>`<div class="sld">${d.legs.map(leg).join("")}</div>`).join("")}${s.single?`<div class="sls">${leg(s.single)}</div>`:""}</div>
+    const t0=legs.map(v=>v.p.start).filter(Boolean).sort((a,b)=>Date.parse(a)-Date.parse(b))[0];
+    return `<div class="slip">${t0?(m=>`<span class="slt${m>=0&&m<60?" soon":""}">${fmtTime(t0)}${m>=0&&m<60?` · in ${m}m`:""}</span>`)(Math.round((Date.parse(t0)-Date.now())/60e3)):""}<span class="slk">${k+1}</span><div class="sllegs">${s.duos.map(d=>`<div class="sld">${d.legs.map(leg).join("")}</div>`).join("")}${s.single?`<div class="sls">${leg(s.single)}</div>`:""}</div>
       <div class="slo"><span title="Chance all ${n} hit">${(s.p*100).toFixed(1)}%</span><em class="${s.ev<0?"neg":""}" title="${n}-pick Power Play at ${PAY[n]}x">${s.ev>=0?"+":""}${(s.ev*100).toFixed(0)}% EV</em>
       ${link?`<a class="ppgo" href="${link}" target="_blank" rel="noopener" title="Open this slip on PrizePicks">${LOGO("pp")}Play</a>`:""}</div></div>`; };
   const sec=(t,list,n)=>`<div class="slh">${t}</div>`+(list.length?list.map((s,k)=>card(s,k,n)).join(""):`<div class="empty"><b>0 slips found</b></div>`);
