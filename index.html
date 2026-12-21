@@ -142,6 +142,7 @@ h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .slip:hover{background:var(--hover)}
 .slip:hover .tag{background:var(--taglit);color:var(--taglitfg);box-shadow:0 0 12px var(--tagglow)}
 .slk{font-weight:800;color:var(--muted);font-size:14px}
+#updated.old{color:#fbbf24}
 .slt.soon{color:#fbbf24}
 .slt{grid-column:1/-1;margin-bottom:-4px;font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .sllegs{display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -356,7 +357,10 @@ html.tide .xpk{border-radius:999px}
 .lchip.o{color:#4ade80;background:rgba(74,222,128,.13)}.lchip.u{color:#f87171;background:rgba(248,113,113,.13)}
 .lchip .cdot{position:absolute;top:-4px;right:-4px;margin:0;width:7px;height:7px}
 @media(min-width:701px){.lchip{display:none}}
+.slteam em{display:none;font-style:normal}
+@media(max-width:800px){.slteam em{display:inline}}
 @media(max-width:700px){
+  .filters .tabs button{text-align:center;justify-content:center}
   .wrap{padding:12px 10px 40px}
   header{flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:10px}
   header>div:first-child{flex:1;min-width:0}
@@ -391,7 +395,7 @@ html.tide .xpk{border-radius:999px}
   .head{font-size:12px}
   .who b{white-space:nowrap;font-size:14px}
   .who .tag{font-size:10px;padding:1px 5px;margin-left:5px}
-  .who .mt2,.who .prop{font-size:11.5px}
+  .who .mt2,.who .prop{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .row .lean,.sub2.mob,.c .sub2{display:none}
   .slip{grid-template-columns:16px minmax(0,1fr);gap:8px;padding:10px}
   .slh{padding:12px 10px 4px}
@@ -593,7 +597,7 @@ const store = {
   set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
 };
 const state = { udSport:"", mode:"num", game:"ALL", q:"", min:0, mviews:{}, tp:[], phSel:null, phBasis:localStorage.getItem("eslg:phBasis")||"exp", mix:localStorage.getItem("eslg:mix")!=="0", cviews:[], tab:(t=>t==="corr"?"slips":t)(localStorage.getItem("eslg:tab")||"lines"), vs:localStorage.getItem("eslg:vs")||"all", off:new Set(JSON.parse(localStorage.getItem("eslg:off")||"[]")), minBooks:+(localStorage.getItem("eslg:minBooks")||2), book:localStorage.getItem("eslg:book")||"pp", limit:50,
-  books:{}, at:{}, errors:{}, props:[], loading:false, addon:null };
+  books:{}, at:{}, mine:{}, errors:{}, props:[], loading:false, addon:null };
 
 function findArr(j,key){
   if(!j||typeof j!=="object") return null;
@@ -683,7 +687,12 @@ function group(rows){
   for(const list of byKey.values()){
     const clusters=[];
     const timed=list.filter(r=>r.start&&!isNaN(Date.parse(r.start))).sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
-    for(const r of timed){ const t=Date.parse(r.start); let c=clusters.find(c=>c.t!=null&&Math.abs(c.t-t)<=36*3600e3&&!c.b[r.src]); if(!c){ c={t,b:{}}; clusters.push(c); } c.b[r.src]=r; }
+    // Join each book's line to the closest start time first, so a player with two games in a day never gets them mixed up
+    const cs=timed.map(r=>({t:Date.parse(r.start),b:{[r.src]:r}})), link=[];
+    for(let i=0;i<timed.length;i++) for(let j=i+1;j<timed.length;j++) if(timed[i].src!==timed[j].src){ const d=Math.abs(cs[i].t-cs[j].t); if(d<=12*3600e3) link.push([d,i,j]); }
+    const at=cs.map((_,i)=>i), root=i=>at[i]===i?i:(at[i]=root(at[i]));
+    for(const [,i,j] of link.sort((a,b)=>a[0]-b[0])){ const x=root(i), y=root(j); if(x===y||Object.keys(cs[x].b).some(k=>cs[y].b[k])) continue; Object.assign(cs[x].b,cs[y].b); at[y]=x; }
+    cs.forEach((c,i)=>{ if(root(i)===i) clusters.push(c); });
     for(const r of list.filter(r=>!timed.includes(r))){ let c=clusters.find(c=>!c.b[r.src]); if(!c){ c={t:null,b:{}}; clusters.push(c); } c.b[r.src]=r; }
     for(const c of clusters) out.push(makeProp(c.b));
   }
@@ -704,9 +713,12 @@ function makeProp(b){
     start, match, n:list.length, books:b, over:over?.src||null, under:under?.src||null,
     gap, pct: mid? +(gap/mid*100).toFixed(1):0 };
 }
+// Only lines you could still bet: seen in the last hour, and the game hasn't started
+const STALE=60*60e3;
+const isLive=(r,id,now)=>now-(r.seen||state.at[id]||now)<=STALE&&!(r.start&&Date.parse(r.start)<=now);
 function compute(){
-  const rows=[];
-  for(const id of BOOK_IDS) if(!state.off.has(id)) for(const r of state.books[id]||[]){ if(!r.name) continue; const p=prep(r,id); if(p) rows.push(p); }
+  const rows=[], now=Date.now();
+  for(const id of BOOK_IDS) if(!state.off.has(id)) for(const r of state.books[id]||[]){ if(!r.name||!isLive(r,id,now)) continue; const p=prep(r,id); if(p) rows.push(p); }
   state.props=group(rows); VCACHE={}; HCACHE={}; recordPP();
   trackOpens();
 }
@@ -729,7 +741,9 @@ async function getJSON(url){
   try{ return JSON.parse(t); }catch{ throw new Error(t.trim().startsWith("<")?`Cloudflare returned an error page (HTTP ${r.status})`:`bad reply (HTTP ${r.status})`); }
 }
 function apply(j){
-  for(const id of BOOK_IDS){ if(id==="pp"&&state.ppVia==="browser") continue; if(j[id]){ state.books[id]=j[id]; state.at[id]=j[id+"At"]; } }
+  for(const id of BOOK_IDS){ // this browser's own copy wins unless the shared one is clearly newer
+    if(state.mine[id]&&(j[id+"At"]||0)-(state.at[id]||0)<5*60e3) continue;
+    if(j[id]){ state.books[id]=j[id]; state.at[id]=j[id+"At"]; state.mine[id]=false; } }
   state.errors=j.errors||{};
   if(j.odds) state.tp=j.odds;
   loadPH(); // history for the Hist column (once)
@@ -744,7 +758,7 @@ async function load(fresh, quiet){
     const j=await getJSON(`${WBASE()}/lines`); if(j.error) throw new Error(j.error);
     apply(j);
     if(fresh&&Array.isArray(j.parts)){
-      const parts=j.parts.filter(p=>p!=="pp"); let done=0; // PrizePicks comes from the add-on
+      const parts=j.parts.filter(p=>p!=="pp"||state.addon!=="ok"); let done=0; // PrizePicks comes from the add-on
       const run=async()=>{ while(parts.length){ const p=parts.shift();
         try{ const r=await getJSON(`${WBASE()}/pull?part=${encodeURIComponent(p)}`); if(r.error) state.partFails.push(p); }catch{ state.partFails.push(p); }
         done++; if(!quiet) $("#updated").textContent=`Updating ${done}/${j.parts.length}…`; } };
@@ -763,7 +777,7 @@ function ingestPaste(text){
   if(j&&j.error) return msg("That feed returned an error.",true);
   if(findArr(j,"over_under_lines")){ const rows=parseUD(j); if(!rows.length) return msg("No Underdog lines found in that paste.",true);
     const ids=new Set(rows.map(r=>r.id)); state.books.ud=[...(state.books.ud||[]).filter(r=>!ids.has(r.id)),...rows]; state.at.ud=Date.now(); msg(`Underdog: ${rows.length} lines loaded`); }
-  else if(Array.isArray(j.data)&&j.data.some(x=>x.type==="projection")){ state.books.pp=parsePP(j); state.at.pp=Date.now(); state.ppVia="browser"; store.set("eslg:pp",{rows:state.books.pp,at:state.at.pp}); msg(`PrizePicks: ${state.books.pp.length} lines loaded`); }
+  else if(Array.isArray(j.data)&&j.data.some(x=>x.type==="projection")){ state.books.pp=parsePP(j); state.at.pp=Date.now(); state.mine.pp=true; store.set("eslg:pp",{rows:state.books.pp,at:state.at.pp}); msg(`PrizePicks: ${state.books.pp.length} lines loaded`); }
   else return msg("That doesn't look like a PrizePicks or Underdog feed.",true);
   compute(); render(); return true;
 }
@@ -774,7 +788,7 @@ window.addEventListener("message",e=>{
   if(e.source!==window||!e.data) return;
   if(e.data.type==="linegap-pp-status"){ if(state.addon!=="ok") state.addon=e.data.status; render(); }
   if(e.data.type==="linegap-pp"&&typeof e.data.text==="string"){
-    try{ const rows=parsePP(JSON.parse(e.data.text)); if(rows.length){ state.books.pp=rows; state.at.pp=Date.now(); state.ppVia="browser"; state.addon="ok"; store.set("eslg:pp",{rows,at:state.at.pp}); compute(); render(); } }catch{}
+    try{ const rows=parsePP(JSON.parse(e.data.text)); if(rows.length){ state.books.pp=rows; state.at.pp=Date.now(); state.mine.pp=true; state.addon="ok"; store.set("eslg:pp",{rows:rows.filter(r=>canonLeague(r.leagueRaw).esports),at:state.at.pp}); share("pp"); compute(); render(); } }catch{}
   }
 });
 const askAddon=()=>window.postMessage({type:"linegap-need-pp"},"*");
@@ -819,6 +833,14 @@ function parseGeneric(root, book){
   return out;
 }
 state.capture={};
+// Pass this computer's esports lines to the server so the phone gets them
+const shared={};
+function share(id){ if(!WORKER_URL) return;
+  const rows=(state.books[id]||[]).filter(r=>r.name&&canonLeague(r.leagueRaw).esports), sig=JSON.stringify(rows.map(r=>[r.name,r.stat,r.line,r.start]));
+  if(shared[id]&&shared[id].sig===sig&&Date.now()-shared[id].t<3*60e3) return;
+  if(!rows.length&&!shared[id]) return;
+  shared[id]={sig,t:Date.now()};
+  fetch(`${WBASE()}/share`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({book:id,at:state.at[id],rows})}).catch(()=>{ delete shared[id]; }); }
 window.addEventListener("message",e=>{
   if(e.source!==window||!e.data) return;
   if(e.data.type==="linegap-addon") { state.addonVersion=e.data.version; render(); }
@@ -827,7 +849,7 @@ window.addEventListener("message",e=>{
     const b=e.data.book; if(!BOOKS[b]) return;
     const rows=e.data.rows.map((r,i)=>({...r, id:`${b}:${r.name}|${r.stat}|${r.start}`, match:r.opp?`vs ${r.opp}`:""}));
     state.capture[b]={at:e.data.at, responses:0, rows:rows.length, sample:JSON.stringify(rows.slice(0,15))};
-    state.books[b]=rows; state.at[b]=e.data.at; compute(); render(); renderBookStatus(); return;
+    if(!((state.at[b]||0)>e.data.at+5*60e3)){ state.books[b]=rows; state.at[b]=e.data.at; state.mine[b]=true; if(b!=="dk") share(b); } compute(); render(); renderBookStatus(); return;
   }
   if(e.data.type==="linegap-book"&&Array.isArray(e.data.items)){
     const b=e.data.book; if(!BOOKS[b]) return;
@@ -865,14 +887,17 @@ async function resolveSleeperNames(){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(Math.round(n*100)/100).toString();
-const fmtTime=s=>{ if(!s) return ""; const d=new Date(s); return isNaN(d)?"":d.toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}); };
+const fmtTime=s=>{ if(!s) return ""; const d=new Date(s); if(isNaN(d)) return "";
+  const o={hour:"numeric",minute:"2-digit"}; if(d.toDateString()!==new Date().toDateString()) o.weekday="short"; // today: just the time
+  return d.toLocaleString([],o); };
+const propTxt=s=>String(s||"").replace(/\b(MAPS?|KILLS|HEADSHOTS|ASSISTS|DEATHS)\b/g,w=>w[0]+w.slice(1).toLowerCase());
 const ago=t=>{ if(!t) return ""; const m=Math.round((Date.now()-t)/60000); return m<1?"just now":m<60?`${m}m ago`:`${Math.round(m/60)}h ago`; };
 const BOOK_SITE={pp:"prizepicks.com",ud:"underdogfantasy.com",sl:"sleeper.com",bt:"betr.app",dk:"pick6.draftkings.com",tp:"thunderpick.io",gp:"getpicks.app",pl:"parlayplay.io"};
 // Each book's own site icon; falls back to the letter if it can't load
 const LOGO_BG={bt:"#000"}; // Betr's logo is a purple bolt on a clear background: show it on black, not pink
 const LOGO=id=>`<span class="logo" style="background:${LOGO_BG[id]||BOOKS[id].color}" title="${BOOKS[id].label}">${BOOK_SITE[id]?`<img src="https://www.google.com/s2/favicons?domain=${BOOK_SITE[id]}&sz=128" alt="" loading="lazy" onerror="this.remove()">`:""}<b>${BOOKS[id].short}</b></span>`;
 
-function activeBooks(){ return BOOK_IDS.filter(id=>!state.off.has(id)&&(state.books[id]||[]).length); }
+function activeBooks(){ return BOOK_IDS.filter(id=>!state.off.has(id)&&(state.at[id]&&(id==="pp"||id==="ud")||bookRows(id).length)); }
 function cols(){ return window.matchMedia("(max-width:700px)").matches
   ? `minmax(0,1.7fr) 56px 56px 58px`
   : `minmax(170px,2fr) minmax(140px,1.5fr) 100px 100px 70px 80px 34px`; }
@@ -914,22 +939,27 @@ function render(){
   // banners
   const bn=[];
   if(state.fail) bn.push(`Couldn't load lines: ${esc(state.fail)}. Tap Refresh to try again.`);
-  if(WORKER_URL && !state.loading && !(state.books.pp||[]).length){
+  const phone=matchMedia("(pointer:coarse)").matches, ppFresh=Date.now()-(state.at.pp||0)<10*60e3;
+  if(WORKER_URL && !state.loading && !phone && !ppFresh){
     if(state.addon==="loading") bn.push('<span data-info></span>PrizePicks: loading from your browser…');
     else if(state.addon==="failed") bn.push('PrizePicks: the add-on couldn\'t reach PrizePicks. Open app.prizepicks.com once in this browser, then tap Refresh.');
     else if(!state.addon) bn.push(`<span data-info></span>PrizePicks needs the free browser add-on to load automatically. <a href="${WBASE()}/linegap.user.js" target="_blank" rel="noopener">Install it</a> (needs Tampermonkey), then reload. Or paste it in Settings.`);
   }
-  if(WORKER_URL && state.addonChecked && !String(state.addonVersion||"").startsWith("2.4"))
+  if(WORKER_URL && state.addonChecked && !phone && !String(state.addonVersion||"").startsWith("2.4"))
     bn.push(`Betr and ParlayPlay need the latest Line Gap add-on (2.4). <a href="${WBASE()}/linegap.user.js" target="_blank" rel="noopener">Install or update it here</a> (Tampermonkey), then reload this page.`);
   $("#banners").innerHTML=bn.map(t=>`<div class="banner${t.includes("data-info")?" info":""}">${t}</div>`).join("");
   const last=Math.max(0,...Object.values(state.at).filter(Boolean));
-  if(!busy) $("#updated").textContent = last?`Updated ${ago(last)}`:"";
+  // The age of the book you're looking at, not of whichever feed answered last
+  const bAt=state.at[state.book]||last, old=bAt&&Date.now()-bAt>10*60e3;
+  if(!busy) $("#updated").textContent = bAt?`${BOOKS[state.book]?.label||"Updated"} ${ago(bAt)}`:"";
+  $("#updated").classList.toggle("old",!!old);
   renderLive();
   document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===state.mode));
   const rv=rival(state.book);
   $("#vsSeg").innerHTML=`<button data-v="one" aria-pressed="${state.vs==="one"}" title="${BOOKS[rv].label} only" aria-label="${BOOKS[rv].label} only" ${state.off.has(rv)||!(state.books[rv]||[]).length?"disabled":""}>${LOGO(rv)}</button>${["2","3","4","all"].map(v=>`<button data-v="${v}" aria-pressed="${state.vs===v}" ${v!=="all"?`title="On ${v}+ books"`:""}>${v==="all"?"All":v+"+"}</button>`).join("")}`;
   // book picker
-  if(books.length&&!books.includes(state.book)) state.book=books[0];
+  const want=localStorage.getItem("eslg:book")||"pp"; // your pick comes back as soon as its lines load
+  if(books.length) state.book=books.includes(want)?want:books.includes(state.book)?state.book:books[0];
   $("#picker").innerHTML=books.map(id=>{
     const B=BOOKS[id];
     if(id!==state.book){ const e=bookRows(id).filter(v=>v.lean).length;
@@ -971,8 +1001,8 @@ function render(){
     const arw=sideArw(me);
     const g=v.avg==null?"":state.mode==="num"?fmt(v.gap):v.pct+"%";
     return `<div class="row" style="grid-template-columns:${gt}" data-i="${i}" tabindex="0" role="button" aria-expanded="${state.open===p.id}">
-      <div class="who"><b>${esc(p.player)}<span class="tag">${esc(GAME_NAMES[p.league]||p.league)}</span>${copyBtn(p.player)}</b><span class="mt2">${esc(matchName(p.match))}${p.match&&p.start?" · ":""}${fmtTime(p.start)}</span><span class="prop">${esc(p.stat)}</span></div>
-      <div class="prop colProp">${esc(p.stat)}</div>
+      <div class="who"><b>${esc(p.player)}<span class="tag">${esc(GAME_NAMES[p.league]||p.league)}</span>${copyBtn(p.player)}</b><span class="mt2">${esc(matchName(p.match))}${p.match&&p.start?" · ":""}${fmtTime(p.start)}</span><span class="prop">${esc(propTxt(p.stat))}</span></div>
+      <div class="prop colProp">${esc(propTxt(p.stat))}</div>
       <div class="c">${arw}<span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span>${me.fair!=null?`<span class="sub2">line ${fmt(me.line)}</span>`:""}</div>
       <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg" ${state.vs==="one"?`style="background:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color};--glow:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color}"`:""}>${fmt(+v.avg.toFixed(1))}</span>${state.vs==="one"?sideArw(p.books[rival(state.book)]):sideArw({side:v.oside})}`}</div>
       <div class="c colProp"><span class="gapn">${g||'<span class="dash">–</span>'}</span></div>
@@ -1002,30 +1032,16 @@ function bvn(a,b,r){ // P(Z1<a, Z2<b), correlation r
   for(let i=0;i<=n;i++){ const x=lo+i*h, f=Math.exp(-x*x/2)/2.5066283*Phi((b-r*x)/s); sum+=f*(i===0||i===n?1:i%2?4:2); }
   return sum*h/3; }
 const isHS=v=>/headshot/i.test(v.p.key);
+// Best guess of the true line: this book's own line counts as one vote next to the others.
+// One other book moves it halfway, three move it three quarters. Agreement is worth more than one big outlier.
+const trueLine=v=>v.me.eff+(v.avg-v.me.eff)*v.n/(v.n+1);
 function legZ(v){ // z such that P(this lean hits) = Phi(z)
-  const L=v.me.line, mu=v.avg, sd=(isHS(v)?1.25:1.2)*Math.sqrt(Math.max(mu,1));
+  const L=v.me.line, mu=trueLine(v), sd=(isHS(v)?1.25:1.2)*Math.sqrt(Math.max(mu,1));
   const half=Math.abs(L%1-0.5)<1e-9;
   return v.lean==="UNDER" ? ((half?L:L-0.5)-mu)/sd : (mu-(half?L:L+0.5))/sd; }
 const legP=v=>Phi(legZ(v));
 function pairOdds(a,b){ const rho=isHS(a)&&isHS(b)?0.25:isHS(a)||isHS(b)?0.22:0.3;
   const p=bvn(legZ(a),legZ(b),rho); return { p, ev:3*p-1 }; } // 2-pick power pays 3x
-function pairs(r){
-  const dots=r.filter(v=>v.consensus&&v.p.league==="CS2");
-  const byTeam=new Map();
-  for(const v of dots){ const ti=teamInfo(v.p), team=tnorm(ti.team); if(!team) continue;
-    let key=[...byTeam.keys()].find(k=>sameTeam(k.split("@")[0],team)&&Math.abs(+k.split("@")[1]-(Date.parse(v.p.start)||0))<=90*60e3);
-    if(!key){ key=`${team}@${Date.parse(v.p.start)||0}`; byTeam.set(key,[]); }
-    byTeam.get(key).push({v,team:ti.team,opp:ti.opp}); }
-  const out=[];
-  for(const list of byTeam.values()) for(let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++){
-    const a=list[i], b=list[j];
-    if(a.v.p.player===b.v.p.player||a.v.lean!==b.v.lean) continue;
-    if(state.mix&&isHS(a.v)===isHS(b.v)) continue; // K + HS: one kills line, one headshots line
-    const o=pairOdds(a.v,b.v);
-    out.push({a:a.v, b:b.v, team:a.team||b.team, opp:a.opp||b.opp, p:o.p, ev:o.ev});
-  }
-  return out.sort((x,y)=>y.ev-x.ev);
-}
 /* ---------- Slips: 4-mans (two same-team duos from two games) and 3-mans (a duo + one Dota line) ---------- */
 const DUO_LG=new Set(["CS2","VAL","LOL"]);
 const PAY={3:5,4:10}; // PrizePicks Power Play payouts
@@ -1041,7 +1057,7 @@ function duoList(r){
     const a=list[i], b=list[j];
     if(a.p.player===b.p.player||a.lean!==b.lean) continue;
     if(state.mix&&isHS(a)===isHS(b)) continue;
-    const o=pairOdds(a,b); if(o.p<0.3) continue;
+    const o=pairOdds(a,b);
     out.push({legs:[a,b], p:o.p, dots:(a.consensus?1:0)+(b.consensus?1:0), game:gameKeyOf(a), team:teamInfo(a.p).team});
   }
   return out.sort((x,y)=>y.p-x.p).slice(0,40);
@@ -1053,7 +1069,7 @@ function buildSlips(r){
   const dota=r.filter(v=>v.p.league==="DOTA2"&&v.me&&v.avg!=null&&v.lean&&v.pct>=4);
   for(const d of D) for(const s of dota){ const p=d.p*legP(s); three.push({duos:[d], single:s, p, ev:PAY[3]*p-1, dots:d.dots+(s.consensus?1:0)}); }
   const rank=(x,y)=>y.ev-x.ev||y.dots-x.dots;
-  const cap=(list,n)=>{ const used=new Map(), out=[]; for(const s of list.sort(rank)){ const ks=s.duos.map(d=>d.legs.map(l=>l.p.id).join("+"));
+  const cap=(list,n)=>{ const used=new Map(), out=[]; for(const s of list.filter(s=>s.ev>0).sort(rank)){ const ks=s.duos.map(d=>d.legs.map(l=>l.p.id).join("+"));
       if(ks.some(k=>(used.get(k)||0)>=2)) continue; ks.forEach(k=>used.set(k,(used.get(k)||0)+1)); out.push(s); if(out.length>=n) break; } return out; };
   return { four:cap(four,12), three:cap(three,8) };
 }
@@ -1064,8 +1080,8 @@ function renderSlips(r, B){
   $("#head").style.gridTemplateColumns=""; $("#head").innerHTML="";
   const dark=state.book==="ud"||state.book==="pl"?"#1c1400":"#fff";
   const leg=v=>{ const i=state.cviews.push(v)-1, me=v.me;
-    return `<div class="sl" data-cv="${i}"><span class="sln"><b>${esc(v.p.player)}</b><span class="tag">${esc(GAME_NAMES[v.p.league]||v.p.league)}</span>${copyBtn(v.p.player)}</span><span class="slteam">${esc(teamInfo(v.p).team||"")}</span>
-      <span class="slp">${esc(v.p.stat)}</span><span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span>
+    return `<div class="sl" data-cv="${i}"><span class="sln"><b>${esc(v.p.player)}</b><span class="tag">${esc(GAME_NAMES[v.p.league]||v.p.league)}</span>${copyBtn(v.p.player)}</span><span class="slteam">${esc(teamInfo(v.p).team||"")}<em> · ${esc(propTxt(v.p.stat))}</em></span>
+      <span class="slp">${esc(propTxt(v.p.stat))}</span><span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span>
       <span class="sla">${fmt(+v.avg.toFixed(1))}</span><span class="lean ${v.lean==="OVER"?"o":"u"}">${v.lean}${v.consensus?'<i class="cdot"></i>':""}</span>${lchip(v,state.mode==="num"?fmt(v.gap):v.pct+"%")}</div>`; };
   const card=(s,k,n)=>{ const legs=s.duos.flatMap(d=>d.legs).concat(s.single?[s.single]:[]), link=ppLink(legs);
     const t0=legs.map(v=>v.p.start).filter(Boolean).sort((a,b)=>Date.parse(a)-Date.parse(b))[0];
@@ -1074,29 +1090,6 @@ function renderSlips(r, B){
       ${link?`<a class="ppgo" href="${link}" target="_blank" rel="noopener" title="Open this slip on PrizePicks">${LOGO("pp")}Play</a>`:""}</div></div>`; };
   const all=[...S.four.map(s=>({s,n:4})),...S.three.map(s=>({s,n:3}))].sort((a,b)=>b.s.ev-a.s.ev||b.s.dots-a.s.dots);
   $("#list").innerHTML=all.length?all.map((x,k)=>card(x.s,k,x.n)).join(""):`<div class="empty"><b>0 slips found</b></div>`;
-}
-function renderCorr(r, B){
-  const P=pairs(r); state.cviews=[];
-  const AV=state.vs==="one"?LOGO(rival(state.book)):"Avg";
-  $("#head").style.gridTemplateColumns="";
-  $("#head").innerHTML=`<div class="cg"><div>Match</div><div>Player</div><div class="colProp">Prop</div><div class="c">${LOGO(state.book)}</div><div class="c">${AV}</div><div class="c">Gap</div><div class="c">Lean</div><div class="c">Hit</div><div class="c">Pair</div><div class="c">EV</div></div>`;
-  if(!P.length){ $("#list").innerHTML=`<div class="empty"><b>0 plays found</b></div>`; return; }
-  const dark=state.book==="ud"||state.book==="pl"?"#1c1400":"#fff";
-  const sub=(v,k)=>{ const i=state.cviews.push(v)-1, me=v.me, g=state.mode==="num"?fmt(v.gap):v.pct+"%";
-    const av=state.vs==="one"?`style="background:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color};--glow:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color}"`:"";
-    const R=`style="grid-row:${k+1}"`;
-    return `<div class="cr" data-cv="${i}"><div class="cpl" ${R}><b>${esc(v.p.player)}${copyBtn(v.p.player)}</b></div>
-      <div class="colProp prop" ${R}>${esc(v.p.stat)}</div>
-      <div class="c" ${R}><span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span></div>
-      <div class="c" ${R}><span class="pill avg" ${av}>${fmt(+v.avg.toFixed(1))}</span></div>
-      <div class="c" ${R}><span class="gapn">${g}</span></div>
-      <div class="c" ${R}><span class="lean ${v.lean==="OVER"?"o":"u"}">${v.lean}<i class="cdot"></i></span></div>
-      <div class="c" ${R}><span class="hit">${(legP(v)*100).toFixed(1)}%</span></div></div>`; };
-  $("#list").innerHTML=P.map(x=>`<div class="pair">
-      <div class="pm"><b>${esc(x.team)}<span class="tag">CS2</span></b><span>${x.opp?`vs ${esc(x.opp)} · `:""}${fmtTime(x.a.p.start)}</span></div>
-      ${sub(x.a,0)}${sub(x.b,1)}
-      <div class="pp" title="Chance both hit">${(x.p*100).toFixed(1)}%</div>
-      <div class="pe ${x.ev<0?"neg":""}" title="Expected value of a 2-pick at 3x">${x.ev>=0?"+":""}${(x.ev*100).toFixed(1)}%</div></div>`).join("");
 }
 /* ---------- History: line history, expected line from win %, gap and pick ---------- */
 let PH=null, phLoading=false, HCACHE={};
@@ -1129,6 +1122,7 @@ function recordPP(){ clearTimeout(recTimer); recTimer=setTimeout(()=>{
     rows.push({game:g,pkey:phKey(r.name),name:r.name,team,opp,stat:sk,line:r.line,start:r.start,win}); sent[k]={s:sig,t:now}; }
   for(const [k,v] of Object.entries(sent)) if(now-v.t>5*864e5) delete sent[k];
   if(!rows.length) return;
+  if(Date.now()-(state.at.pp||0)>10*60e3) return; // never save an old line as the latest one
   fetch(`${WBASE()}/ph/record`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rows})})
     .then(r=>r.ok&&localStorage.setItem("eslg:phsent",JSON.stringify(sent))).catch(()=>{});
 },3000); }
@@ -1342,7 +1336,7 @@ $("#games").addEventListener("change",e=>{ state.game=e.target.value; state.limi
 let qt; $("#q").addEventListener("input",e=>{ clearTimeout(qt); qt=setTimeout(()=>{ state.q=e.target.value.trim(); state.limit=50; render(); },150); });
 // Book settings: turn books on/off for the board and the average
 function renderBooksMenu(){
-  $("#booksList").innerHTML=BOOK_IDS.map(id=>{ const n=(state.books[id]||[]).length;
+  $("#booksList").innerHTML=BOOK_IDS.map(id=>{ const now=Date.now(), n=(state.books[id]||[]).filter(r=>r.name&&canonLeague(r.leagueRaw).esports&&isLive(r,id,now)).length;
     return `<label class="bkrow"><input type="checkbox" data-book="${id}" ${state.off.has(id)?"":"checked"}>${LOGO(id)}<span class="bkn">${BOOKS[id].label}</span><em>${n?n+" lines":"no lines"}</em></label>`; }).join("");
 }
 $("#liveTabs").addEventListener("click",e=>{ if(e.target.id!=="openLive") return;
@@ -1402,7 +1396,7 @@ window.addEventListener("resize",()=>{ clearTimeout(window.__rz); window.__rz=se
 
 /* ---------- Start ---------- */
 const a=store.get("lg:aliases"); if(a){ $("#aliasBox").value=a; ALIAS=parseAliases(a); }
-const pp=store.get("eslg:pp"); if(pp?.rows&&Date.now()-pp.at<6*3600e3){ state.books.pp=pp.rows; state.at.pp=pp.at; state.ppVia="browser"; }
+const pp=store.get("eslg:pp"); if(pp?.rows&&Date.now()-pp.at<6*3600e3){ state.books.pp=pp.rows; state.at.pp=pp.at; state.mine.pp=true; }
 compute(); render();
 if(WORKER_URL) load(true); else $("#settings").hidden=false;
 setTimeout(askAddon,50);
