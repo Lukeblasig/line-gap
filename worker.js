@@ -382,7 +382,8 @@ async function pullPart(env, part) {
     else if (part === "tp") rows = await fetchTP();
     else if (part === "sl") { const s = await fetchSleeper(env); rows = s.rows; extra.pendingNames = s.pendingNames; }
     else rows = await fetchUDOne(part.slice(3));
-    if (part === "pp") extra.total = rows.length; // every sport, so 0 esports can be told apart from a broken feed
+    if (part === "pp") { extra.total = rows.length; extra.soonest = rows.map((r) => r.start || "z").sort()[0];
+      extra.leagues = rows.reduce((c, r) => ((c[r.leagueRaw] = (c[r.leagueRaw] || 0) + 1), c), {}); } // every sport, so 0 esports can be told apart from a broken feed
     if (part !== "tp") rows = (rows || []).filter((r) => isEsports(r.leagueRaw)); // match odds are esports already
     val = { rows, at: now, error: null, ...extra };
     if (part === "pp" && rows.length) await phRecord(env, { rows: rows.map(phRow).filter(Boolean) }).catch(() => {});
@@ -390,7 +391,7 @@ async function pullPart(env, part) {
     val = { rows: prev.rows || null, at: prev.at || null, error: String(e.message || e) };
   }
   await store.put(key, JSON.stringify(val));
-  return { part, count: (val.rows || []).length, total: val.total, error: val.error };
+  return { part, count: (val.rows || []).length, total: val.total, soonest: val.soonest, leagues: val.leagues, error: val.error };
 }
 
 /* ---------- Lines shared by the computer that runs the add-on, so the phone sees them too ---------- */
