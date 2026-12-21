@@ -482,6 +482,19 @@ export default {
     try {
       if (url.pathname === "/push-pp" && req.method === "POST") return await pushPP(req, env);
       if (url.pathname === "/share" && req.method === "POST") return await saveShared(req, env);
+      if (url.pathname === "/debug/pp") {
+        const out = [];
+        for (const u of PP_URLS) {
+          const r = await fetch(u, { headers: { "User-Agent": UA, Accept: "application/json", Referer: "https://app.prizepicks.com/", Origin: "https://app.prizepicks.com" } });
+          const o = { host: new URL(u).host, status: r.status, age: r.headers.get("age"), cache: r.headers.get("cf-cache-status"), date: r.headers.get("date"), modified: r.headers.get("last-modified") };
+          if (r.ok) { const j = await r.json(), c = {}; let newest = "", soonest = "z"; const L = {};
+            for (const x of j.included || []) if (x.type === "league") L[x.id] = x.attributes?.name;
+            for (const p of j.data || []) { const n = L[p.relationships?.league?.data?.id] || "?"; c[n] = (c[n] || 0) + 1; const s = p.attributes?.start_time || "", up = p.attributes?.updated_at || ""; if (up > newest) newest = up; if (s && s < soonest) soonest = s; }
+            Object.assign(o, { n: (j.data || []).length, leagues: c, newestUpdate: newest, soonestStart: soonest }); }
+          out.push(o);
+        }
+        return json(out);
+      }
       if (url.pathname === "/debug/tp") {
         const r = await fetch("https://thunderpick.io/api/matches", { method: "POST", headers: { "Content-Type": "application/json", "User-Agent": UA, Referer: "https://thunderpick.io/esports" },
           body: JSON.stringify({ gameIds: [6], competitionId: null, country: null, parentTournamentUrlAcronym: null, matchesView: "normal" }) });
