@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Esports Line Gap</title>
 <!--FAVICON-->
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<script>window.__lines=fetch("__WORKER__/lines",{cache:"no-store"}).then(r=>r.text()).catch(()=>null);</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /*
 VOICE   a sharp, quiet trading screen: numbers first, nothing decorative
@@ -513,8 +513,9 @@ function parseAliases(text){ const m={}; for(const line of (text||"").split("\n"
 
 /* ---------- Matching ---------- */
 const hourISO = s => { const d=new Date(s); if(isNaN(d)) return null; d.setUTCMinutes(0,0,0); return d.toISOString(); };
+const BASES=new Map(); // names and props already cleaned up once
 function prep(r, src){
-  const b = baseOf(r);
+  const bk=`${r.leagueRaw}|${r.name}|${r.stat}`; let b=BASES.get(bk); if(!b) BASES.set(bk,b=baseOf(r));
   if(!b.esports || b.blocked) return null;
   let name=ALIAS[b.name]||b.name, stat=ALIAS[b.stat]||b.stat;
   let key=`${name}|${stat}`; key=ALIAS[key]||key;
@@ -583,30 +584,50 @@ async function getJSON(url){
   const r=await fetch(url,{cache:"no-store"}); const t=await r.text();
   try{ return JSON.parse(t); }catch{ throw new Error(t.trim().startsWith("<")?`Cloudflare returned an error page (HTTP ${r.status})`:`bad reply (HTTP ${r.status})`); }
 }
+let lastSig="", lastCompute=0;
 function apply(j){
   for(const id of BOOK_IDS){ // this browser's own copy wins unless the shared one is clearly newer
     if(state.mine[id]&&(j[id+"At"]||0)-(state.at[id]||0)<5*60e3) continue;
     if(j[id]){ state.books[id]=j[id]; state.at[id]=j[id+"At"]; state.mine[id]=false; } }
   state.errors=j.errors||{};
   if(j.odds) state.tp=j.odds;
-  loadPH(); // history for the Hist column (once)
   if(state.books.sl) applySlNames();
-  compute(); render();
+  // Same lines as last time: nothing to work out again
+  const sig=BOOK_IDS.map(id=>JSON.stringify(j[id]||0)).join("|");
+  if(sig!==lastSig||Date.now()-lastCompute>45e3){ lastSig=sig; lastCompute=Date.now(); compute(); }
+  render();
+}
+// The last board this device saw, so opening the app never starts blank
+const LAST="eslg:last";
+const keep=text=>{ try{ localStorage.setItem(LAST,text); }catch{ try{ localStorage.removeItem(LAST); }catch{} } };
+// A newer version is out: switch to it, but never while the app is being used
+const APP_VER="__VER__"; let touched=false; const born=Date.now();
+for(const ev of ["pointerdown","keydown","wheel","touchmove"]) window.addEventListener(ev,()=>{ touched=true; },{passive:true});
+async function newVersion(v){
+  if(!v||v===APP_VER||!(document.hidden||(!touched&&Date.now()-born<10e3))) return;
+  try{ if(sessionStorage.getItem("eslg:ver")===v) return; sessionStorage.setItem("eslg:ver",v); await (await caches.open("linegap-1")).delete("/"); }catch{ return; }
+  location.reload();
 }
 let busy=false;
+async function getLines(){
+  let text=null; if(window.__lines){ text=await window.__lines; window.__lines=null; } // already on its way since the page opened
+  if(!text) text=await (await fetch(`${WBASE()}/lines`,{cache:"no-store"})).text();
+  let j; try{ j=JSON.parse(text); }catch{ throw new Error("Cloudflare returned an error page"); }
+  if(j.error) throw new Error(j.error);
+  keep(text); newVersion(j.ver); return j;
+}
 async function load(fresh, quiet){
   if(!WORKER_URL||busy) return;
-  busy=true; if(!quiet){ state.loading=true; state.fail=null; render(); } state.partFails=[];
+  busy=true; if(!quiet){ state.loading=true; state.fail=null; if(state.props.length) $("#updated").textContent="Updating…"; else render(); } state.partFails=[];
   try{
-    const j=await getJSON(`${WBASE()}/lines`); if(j.error) throw new Error(j.error);
-    apply(j);
-    if(fresh&&Array.isArray(j.parts)){
-      const parts=j.parts.filter(p=>p!=="pp"||state.addon!=="ok"); let done=0; // PrizePicks comes from the add-on
+    const j=await getLines(); apply(j);
+    const parts=(j.stale||j.parts||[]).filter(p=>p!=="pp"||state.addon!=="ok"); // PrizePicks comes from the add-on
+    if(fresh&&parts.length){
       const run=async()=>{ while(parts.length){ const p=parts.shift();
-        try{ const r=await getJSON(`${WBASE()}/pull?part=${encodeURIComponent(p)}`); if(r.error) state.partFails.push(p); }catch{ state.partFails.push(p); }
-        done++; if(!quiet) $("#updated").textContent=`Updating ${done}/${j.parts.length}…`; } };
-      await Promise.all([run(),run(),run()]);
-      apply(await getJSON(`${WBASE()}/lines`));
+        try{ const r=await getJSON(`${WBASE()}/pull?part=${encodeURIComponent(p)}`); if(r.error) state.partFails.push(p); }catch{ state.partFails.push(p); } } };
+      if(!quiet) $("#updated").textContent="Updating…";
+      await Promise.all(Array.from({length:7},run));
+      apply(await getLines());
     }
     resolveSleeperNames();
   }catch(e){ if(!quiet) state.fail=String(e.message||e); }
@@ -631,9 +652,19 @@ window.addEventListener("message",e=>{
   if(e.source!==window||!e.data) return;
   if(e.data.type==="linegap-pp-status"){ if(state.addon!=="ok") state.addon=e.data.status; render(); }
   if(e.data.type==="linegap-pp"&&typeof e.data.text==="string"){
-    try{ const rows=parsePP(JSON.parse(e.data.text)); if(rows.length){ state.books.pp=rows; state.at.pp=Date.now(); state.mine.pp=true; state.addon="ok"; store.set("eslg:pp",{rows:rows.filter(r=>canonLeague(r.leagueRaw).esports),at:state.at.pp}); share("pp"); compute(); render(); } }catch{}
+    parseOff(e.data.text).then(rows=>{ if(!rows.length) return; // rows = every sport, keep esports
+      state.books.pp=rows.filter(r=>canonLeague(r.leagueRaw).esports); state.at.pp=Date.now(); state.mine.pp=true; state.addon="ok";
+      store.set("eslg:pp",{rows:state.books.pp,at:state.at.pp}); share("pp"); compute(); render(); }).catch(()=>{});
   }
 });
+// The full PrizePicks board is several MB, so read it in the background to keep scrolling smooth
+let ppw=null, ppq=[];
+function parseOff(text){
+  try{ if(!ppw){ ppw=new Worker(URL.createObjectURL(new Blob([parsePP.toString()+";onmessage=e=>{let r=[];try{r=parsePP(JSON.parse(e.data))}catch{}postMessage(r)}"],{type:"text/javascript"})));
+      ppw.onmessage=e=>ppq.shift()?.(e.data); }
+    return new Promise(res=>{ ppq.push(res); ppw.postMessage(text); });
+  }catch{ return Promise.resolve().then(()=>parsePP(JSON.parse(text))); }
+}
 const askAddon=()=>window.postMessage({type:"linegap-need-pp"},"*");
 
 /* ---------- Betr and Pick6: lines passed along from your own open tabs (add-on 2.0) ---------- */
@@ -730,15 +761,17 @@ async function resolveSleeperNames(){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(Math.round(n*100)/100).toString();
+const TF_DAY=new Intl.DateTimeFormat([],{hour:"numeric",minute:"2-digit"}), TF_WEEK=new Intl.DateTimeFormat([],{weekday:"short",hour:"numeric",minute:"2-digit"});
 const fmtTime=s=>{ if(!s) return ""; const d=new Date(s); if(isNaN(d)) return "";
-  const o={hour:"numeric",minute:"2-digit"}; if(d.toDateString()!==new Date().toDateString()) o.weekday="short"; // today: just the time
-  return d.toLocaleString([],o); };
+  return (d.toDateString()===new Date().toDateString()?TF_DAY:TF_WEEK).format(d); }; // today: just the time
 const propTxt=s=>String(s||"").replace(/\b(MAPS?|KILLS|HEADSHOTS|ASSISTS|DEATHS)\b/g,w=>w[0]+w.slice(1).toLowerCase());
 const ago=t=>{ if(!t) return ""; const m=Math.round((Date.now()-t)/60000); return m<1?"just now":m<60?`${m}m ago`:`${Math.round(m/60)}h ago`; };
 const BOOK_SITE={pp:"prizepicks.com",ud:"underdogfantasy.com",sl:"sleeper.com",bt:"betr.app",dk:"pick6.draftkings.com",tp:"thunderpick.io",gp:"getpicks.app",pl:"parlayplay.io"};
 // Each book's own site icon; falls back to the letter if it can't load
 const LOGO_BG={bt:"#000"}; // Betr's logo is a purple bolt on a clear background: show it on black, not pink
-const LOGO=id=>`<span class="logo" style="background:${LOGO_BG[id]||BOOKS[id].color}" title="${BOOKS[id].label}">${BOOK_SITE[id]?`<img src="https://www.google.com/s2/favicons?domain=${BOOK_SITE[id]}&sz=128" alt="" loading="lazy" onerror="this.remove()">`:""}<b>${BOOKS[id].short}</b></span>`;
+const NO_LOGO=new Set(); // one failed try is enough, the letter shows instead
+document.addEventListener("error",e=>{ const id=e.target?.dataset?.logo; if(id) NO_LOGO.add(id); },true);
+const LOGO=id=>`<span class="logo" style="background:${LOGO_BG[id]||BOOKS[id].color}" title="${BOOKS[id].label}">${BOOK_SITE[id]&&!NO_LOGO.has(id)?`<img src="${WORKER_URL.replace(/\/$/,"")}/logo/${id}" alt="" data-logo="${id}" onerror="this.remove()">`:""}<b>${BOOKS[id].short}</b></span>`;
 
 function activeBooks(){ return BOOK_IDS.filter(id=>!state.off.has(id)&&(state.at[id]&&(id==="pp"||id==="ud")||bookRows(id).length)); }
 function cols(){ return window.matchMedia("(max-width:700px)").matches
@@ -1231,7 +1264,7 @@ $("#list").addEventListener("click",async e=>{ const cp=e.target.closest("[data-
   const ph=e.target.closest("[data-ph]"); if(ph){ state.phSel=ph.dataset.ph; render(); return; }
   const pb=e.target.closest("#phBasis [data-v]"); if(pb){ state.phBasis=pb.dataset.v; localStorage.setItem("eslg:phBasis",state.phBasis); render(); return; }
   if(e.target.id==="more"){ state.limit+=50; render(); return; } const row=e.target.closest(".row[data-i]"); if(!row) return;
-  const id=state.shown[+row.dataset.i].p.id; state.open=state.open===id?null:id; state.xpKind=null; hideTip(); render(); });
+  const id=state.shown[+row.dataset.i].p.id; state.open=state.open===id?null:id; loadPH(); state.xpKind=null; hideTip(); render(); });
 $("#list").addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.matches(".row[data-i]")){ e.preventDefault(); e.target.click(); } });
 $("#pop").addEventListener("click",e=>{ if(e.target.id==="pop"||e.target.id==="closeSheet") $("#pop").classList.remove("on"); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("#pop").classList.remove("on"); });
@@ -1240,8 +1273,9 @@ window.addEventListener("resize",()=>{ clearTimeout(window.__rz); window.__rz=se
 /* ---------- Start ---------- */
 const a=store.get("lg:aliases"); if(a){ $("#aliasBox").value=a; ALIAS=parseAliases(a); }
 const pp=store.get("eslg:pp"); if(pp?.rows&&Date.now()-pp.at<6*3600e3){ state.books.pp=pp.rows; state.at.pp=pp.at; state.mine.pp=true; }
-compute(); render();
-if(WORKER_URL) load(true); else $("#settings").hidden=false;
+try{ const j=JSON.parse(localStorage.getItem(LAST)||"null"); if(j) apply(j); else render(); }catch{ render(); }
+if(WORKER_URL) load(true).then(()=>setTimeout(loadPH,1500)); else $("#settings").hidden=false;
+if("serviceWorker" in navigator&&WBASE()===location.origin) navigator.serviceWorker.register("/sw.js").catch(()=>{});
 setTimeout(askAddon,50);
 setTimeout(()=>{ state.addonChecked=true; render(); renderBookStatus(); },2500); // add-on 2.0 answers within a moment
 }
