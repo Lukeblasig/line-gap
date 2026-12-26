@@ -6,6 +6,10 @@
 <title>Esports Line Gap</title>
 <link rel="icon" type="image/png" href="/icon.png">
 <link rel="apple-touch-icon" href="/touch.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Line Gap">
 <script>window.__lines=fetch("https://bitter-firefly-1a33.luke-blasig.workers.dev/lines",{cache:"no-store"}).then(r=>r.text()).catch(()=>null);</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -28,7 +32,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{max-width:1200px;margin:0 auto;padding:20px 16px 48px}
-header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.3px}
 .sub{color:var(--muted);font-size:13px;margin-top:4px}
 .hbtns{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-left:auto}
@@ -331,6 +335,27 @@ html.tide .xpk{border-radius:999px}
 .cp{border:0;background:none;color:var(--muted);padding:2px 4px;margin-left:4px;vertical-align:-1px;border-radius:5px;line-height:0;opacity:.7}
 .cp:hover{color:var(--text);opacity:1;background:#1f2536}
 .cp.ok{color:#4ade80;opacity:1}
+.bkboth+.bkboth{border-top:0;margin-top:0}#alertRow[hidden]{display:none}
+.add{border:0;background:none;color:var(--muted);width:24px;height:24px;padding:0;margin-left:2px;border-radius:7px;display:inline-grid;place-items:center;flex:none;opacity:.7;transition:background .14s,color .14s}
+.add:hover{opacity:1;color:var(--text);background:var(--hv)}.add.on{opacity:1;color:#04140a;background:#22c55e}
+.empty .btn{margin-top:14px}
+.who>b,.mn{display:flex!important;align-items:center}
+.tray{position:fixed;z-index:30;left:50%;bottom:16px;transform:translateX(-50%);width:min(1168px,calc(100vw - 32px));display:flex;align-items:center;gap:16px;padding:10px 12px;background:var(--pop);border:1px solid var(--popb);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.tray[hidden]{display:none}body.slipon .wrap{padding-bottom:110px}
+.trl{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.trl::-webkit-scrollbar{display:none}
+.trc{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 4px 0 11px;border-radius:9px;background:var(--hv);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trc b{color:var(--text)}.trc.o{color:#4ade80}.trc.u{color:#f87171}.trc small{color:var(--muted);font-weight:600}
+.trc button{border:0;background:none;color:var(--muted);width:26px;height:26px;border-radius:7px;font-size:17px;line-height:1;padding:0}.trc button:hover{color:var(--text);background:var(--hvb)}
+.tro{display:flex;align-items:center;gap:12px;white-space:nowrap}.tro span:first-child{font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+.tro em{font-style:normal;font-weight:700;font-size:13px;color:#4ade80}.tro em.neg{color:#f87171}.tro .ppgo{margin:0}.trn{font-style:normal;font-size:13px;font-weight:600;color:#fbbf24}
+.trx{border:0;background:none;color:var(--muted);font-size:13px;font-weight:600;padding:6px 4px}.trx:hover{color:var(--text)}
+.res{padding:20px 18px 24px}.rtop{display:flex;gap:44px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.rtop strong{display:block;font-size:32px;line-height:1.15;font-variant-numeric:tabular-nums}.rtop span{color:var(--muted);font-size:13px}
+.res .up{color:#4ade80}.res .dn{color:#f87171}.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:36px;padding-top:12px}
+.rr{display:grid;grid-template-columns:1fr 60px 76px 84px;align-items:center;height:38px;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}.rr span{text-align:right;font-weight:700}.rr b{font-weight:600}.rh span{color:var(--muted);font-size:12px;font-weight:600}
+.rl{display:grid;grid-template-columns:1fr auto 74px 62px 52px;gap:10px;align-items:center;height:38px;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}.rl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rl small,.rl i{color:var(--muted);font-style:normal;font-size:12.5px}.rl em{font-style:normal;font-weight:700;text-align:right}.res .lchip{display:inline-flex;justify-content:center}
+@media(max-width:700px){.tray{bottom:10px;width:calc(100vw - 20px);flex-direction:column;align-items:stretch;gap:8px;padding:10px}.tro .ppgo{margin-left:auto}.trx{order:-1}.add{width:28px;height:28px}.rtop{gap:26px}.rtop strong{font-size:25px}.rgrid{grid-template-columns:1fr;gap:20px}.res{padding:14px 10px 20px}body.slipon .wrap{padding-bottom:130px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
 .mv2{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .mv2.avgc{color:var(--avgtxt)}
 /* settings */
@@ -464,7 +489,7 @@ html.tide .cdot,html.tide .live .ld.on{background:#2dd4bf;box-shadow:0 0 0 3px r
     <select id="games" aria-label="Game"></select>
     <input id="q" type="search" placeholder="Search player or team" aria-label="Search">
     <label class="sw" title="Duos pair kills with headshots (PrizePicks pays more)"><input type="checkbox" id="mixSw"><i></i>K + HS</label>
-    <span class="bkset"><button class="gear" id="booksBtn" aria-label="Choose which books to compare" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button><div class="bkmenu" id="booksMenu" hidden><b>Book settings</b><span>Choose which books to compare</span><div id="booksList"></div><label class="sw bkboth"><span>Both sides only</span><input type="checkbox" id="bothSw"><i></i></label></div></span>
+    <span class="bkset"><button class="gear" id="booksBtn" aria-label="Choose which books to compare" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button><div class="bkmenu" id="booksMenu" hidden><b>Book settings</b><span>Choose which books to compare</span><div id="booksList"></div><label class="sw bkboth"><span>Both sides only</span><input type="checkbox" id="bothSw"><i></i></label><label class="sw bkboth" id="alertRow"><span>Alert me on new edges</span><input type="checkbox" id="alertSw"><i></i></label></div></span>
     <div class="shelf"><div class="seg" id="vsSeg"></div></div>
   </div>
 
@@ -474,6 +499,7 @@ html.tide .cdot,html.tide .live .ld.on{background:#2dd4bf;box-shadow:0 0 0 3px r
   </div>
 </div>
 
+<div class="tray" id="tray" hidden></div>
 <div class="tip" id="tip"></div>
 <div class="pop" id="pop" role="dialog" aria-modal="true" aria-label="Lines across books"><div class="sheet" id="sheet"></div></div>
 
@@ -717,10 +743,23 @@ function makeProp(b){
 // Only lines you could still bet: seen in the last hour, and the game hasn't started
 const STALE=60*60e3;
 const isLive=(r,id,now)=>now-(r.seen||state.at[id]||now)<=STALE&&!(r.start&&Date.parse(r.start)<=now);
+// One book posts Maps 1-3 while the others only post Maps 1+2. Compare them anyway: the match's own typical
+// ratio turns a 1+2 line into a 1-3 line, so what's left is how one player is priced against the rest.
+function bridgeMaps(props){
+  const short=new Map(); for(const q of props){ const m=q.key.match(/^(.*)\|1 2 (kills|headshots) map$/); if(m){ const k=`${m[1]}|${m[2]}|${q.league}`; (short.get(k)||short.set(k,[]).get(k)).push(q); } }
+  const sets=new Map();
+  for(const p of props){ const m=p.key.match(/^(.*)\|1 2 3 (kills|headshots) map$/); if(!m||p.n>1) continue;
+    const [b0,r0]=Object.entries(p.books)[0], t=Date.parse(p.start)||0;
+    const q=(short.get(`${m[1]}|${m[2]}|${p.league}`)||[]).filter(q=>!t||!q.start||Math.abs(Date.parse(q.start)-t)<=12*3600e3)[0]; if(!q) continue;
+    for(const [b,x] of Object.entries(q.books)) if(b!==b0){ const k=`${p.league}|${m[2]}|${hourISO(p.start)}|${b0}|${b}|${[tnorm(r0.team),tnorm(r0.opp)].sort().join("~")}`; (sets.get(k)||sets.set(k,[]).get(k)).push({p,b,x,ratio:r0.eff/x.eff}); } }
+  for(const l of sets.values()){ if(l.length<4) continue; const s=l.map(o=>o.ratio).sort((a,b)=>a-b), k=(s[(s.length-1)>>1]+s[s.length>>1])/2;
+    if(k<1.2||k>1.7) continue;
+    for(const {p,b,x} of l){ const e=Math.round(x.eff*k*10)/10; p.books[b]={...x,line:e,eff:e,fair:null,est:x.line}; p.n=Object.keys(p.books).length; } }
+}
 function compute(){
   const rows=[], now=Date.now();
   for(const id of BOOK_IDS) if(!state.off.has(id)) for(const r of state.books[id]||[]){ if(!r.name||!isLive(r,id,now)) continue; const p=prep(r,id); if(p) rows.push(p); }
-  state.props=group(rows); VCACHE={}; HCACHE={}; recordPP();
+  state.props=group(rows); bridgeMaps(state.props); VCACHE={}; HCACHE={}; recordPP(); recordEdges(); alertNew();
   trackOpens();
 }
 
@@ -758,7 +797,7 @@ function apply(j){
 const LAST="eslg:last";
 const keep=text=>{ try{ localStorage.setItem(LAST,text); }catch{ try{ localStorage.removeItem(LAST); }catch{} } };
 // A newer version is out: switch to it, but never while the app is being used
-const APP_VER="652d2ea9cc"; let touched=false; const born=Date.now();
+const APP_VER="cc3bb54a68"; let touched=false; const born=Date.now();
 for(const ev of ["pointerdown","keydown","wheel","touchmove"]) window.addEventListener(ev,()=>{ touched=true; },{passive:true});
 async function newVersion(v){
   if(!v||v===APP_VER||!(document.hidden||(!touched&&Date.now()-born<10e3))) return;
@@ -940,23 +979,32 @@ function view(p, id){
   const rv=rival(id), one=state.vs==="one";
   const others=one ? (p.books[rv]?[p.books[rv].eff]:[]) : Object.entries(p.books).filter(([b])=>b!==id).map(([,r])=>r.eff);
   const avg=others.length? others.reduce((a,b)=>a+b,0)/others.length : null;
+  const rest=(one?[p.books[rv]]:Object.entries(p.books).filter(([b])=>b!==id).map(([,r])=>r)).filter(Boolean), real=rest.filter(r=>!r.est);
   const diff=avg==null?0:+(avg-me.eff).toFixed(2); // + = this book is lower → over
   let lean=diff>0.001?"OVER":diff<-0.001?"UNDER":"";
   if((lean==="OVER"&&me.side==="under")||(lean==="UNDER"&&me.side==="over")) lean="";
+  if(lean&&Math.abs(diff)<0.75&&(me.est||!real.length)) lean=""; // an estimated line has to be clearly off
   // Market consensus: 2+ other books agree (within half a point) and this book is clearly off
   let consensus=null;
   // Green dot: 2+ other books all sit clearly on the same side of this book's line
-  if(lean&&others.length>=2){ const d=others.map(x=>x-me.eff), minD=Math.min(...d.map(Math.abs));
+  if(lean&&real.length>=2&&!me.est){ const d=real.map(x=>x.eff-me.eff), minD=Math.min(...d.map(Math.abs));
     const sameSide=d.every(x=>x>0)||d.every(x=>x<0);
-    if(sameSide&&minD>=Math.max(0.5,avg*0.025)&&Math.abs(diff)>=Math.max(0.75,avg*0.04)) consensus={n:others.length, at:+avg.toFixed(1)}; }
+    if(sameSide&&minD>=Math.max(0.5,avg*0.025)&&Math.abs(diff)>=Math.max(0.75,avg*0.04)) consensus={n:real.length, at:+avg.toFixed(1)}; }
   const os=[...new Set((one?[p.books[rv]]:Object.entries(p.books).filter(([b])=>b!==id).map(([,r])=>r)).filter(r=>r&&(r.side==="over"||r.side==="under")).map(r=>r.side))];
-  return { p, me, avg, oside:os.length===1?os[0]:null, n:others.length, gap:Math.abs(diff), pct: avg? +(Math.abs(diff)/avg*100).toFixed(1):0, lean, consensus };
+  return { p, me, avg, est:!!me.est||(rest.length>0&&!real.length), w:real.length+(rest.length-real.length)/2, oside:os.length===1?os[0]:null, n:others.length, gap:Math.abs(diff), pct: avg? +(Math.abs(diff)/avg*100).toFixed(1):0, lean, consensus };
 }
 let VCACHE={}; // each book's rows, worked out once per data load
 // "Compare to": every other book, or just one rival (Underdog; PrizePicks when you're on Underdog)
 const rival=id=>id==="ud"?"pp":"ud";
 const PILL={ud:"#b0900c",pp:"#8000ff"}; // one-book compare: that book's own color
 function bookRows(id){ return VCACHE[id]||(VCACHE[id]=state.props.map(p=>view(p,id)).filter(Boolean)); }
+// Nothing on the board: say why, and offer the one tap that fixes it
+function whyEmpty(){
+  const n=c=>{ const s={vs:state.vs,both:state.both,game:state.game,q:state.q}; Object.assign(state,c); VCACHE={}; const k=rows().length; Object.assign(state,s); VCACHE={}; return k; };
+  const name=BOOKS[state.book]?.label||"", all=bookRows(state.book).length, tries=[["q",{q:""},"Clear search"],["game",{game:"ALL"},"All games"],["both",{both:false},"Show one-sided"],["vs",{vs:"all"},"All books"],["every",{vs:"all",both:false,game:"ALL",q:""},"Clear filters"]];
+  for(const [k,c,label] of tries){ const m=n(c); if(m) return `<div class="empty"><b>${m} edge${m>1?"s":""} hidden by your filters</b><button class="btn primary" data-fix="${k}">${label}</button></div>`; }
+  return `<div class="empty"><b>No edges right now</b><span>${all?`${name} has ${all} line${all>1?"s":""} up. No other book is far enough off yet.`:`${name} has no esports lines up.`}</span></div>`;
+}
 function rows(){
   const need=+state.vs||0; // 3+ / 4+: the line is up at that many books, this one included
   let r=bookRows(state.book).filter(v=>v.lean&&v.p.n>=need&&!isUsed(v.p));
@@ -967,7 +1015,11 @@ function rows(){
   // biggest gap first; on a tie, the lowest line first (same gap = a bigger share of the line)
   return r.sort((a,b)=>(state.mode==="num"?b.gap-a.gap:b.pct-a.pct)||((a.me.fair??a.me.line)-(b.me.fair??b.me.line))||a.p.player.localeCompare(b.p.player));
 }
+// Leave the page alone when nothing changed, so hovers, menus and scrolling never jump on the minute refresh
+const DRAWN=new Map();
+const put=(sel,html)=>{ if(DRAWN.get(sel)===html) return; DRAWN.set(sel,html); $(sel).innerHTML=html; };
 function render(){
+  drawTray();
   const books=activeBooks();
   // banners
   const bn=[];
@@ -980,7 +1032,7 @@ function render(){
   }
   if(WORKER_URL && state.addonChecked && !phone && !String(state.addonVersion||"").startsWith("2.4"))
     bn.push(`Betr and ParlayPlay need the latest Line Gap add-on (2.4). <a href="${WBASE()}/linegap.user.js" target="_blank" rel="noopener">Install or update it here</a> (Tampermonkey), then reload this page.`);
-  $("#banners").innerHTML=bn.map(t=>`<div class="banner${t.includes("data-info")?" info":""}">${t}</div>`).join("");
+  put("#banners",bn.map(t=>`<div class="banner${t.includes("data-info")?" info":""}">${t}</div>`).join(""));
   const last=Math.max(0,...Object.values(state.at).filter(Boolean));
   // The age of the book you're looking at, not of whichever feed answered last
   const bAt=state.at[state.book]||last, old=bAt&&Date.now()-bAt>10*60e3;
@@ -989,60 +1041,61 @@ function render(){
   renderLive();
   document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===state.mode));
   const rv=rival(state.book);
-  $("#vsSeg").innerHTML=`<button data-v="one" aria-pressed="${state.vs==="one"}" title="${BOOKS[rv].label} only" aria-label="${BOOKS[rv].label} only" ${state.off.has(rv)||!(state.books[rv]||[]).length?"disabled":""}>${LOGO(rv)}</button>${["2","3","4","all"].map(v=>`<button data-v="${v}" aria-pressed="${state.vs===v}" ${v!=="all"?`title="On ${v}+ books"`:""}>${v==="all"?"All":v+"+"}</button>`).join("")}`;
+  put("#vsSeg",`<button data-v="one" aria-pressed="${state.vs==="one"}" title="${BOOKS[rv].label} only" aria-label="${BOOKS[rv].label} only" ${state.off.has(rv)||!(state.books[rv]||[]).length?"disabled":""}>${LOGO(rv)}</button>${["2","3","4","all"].map(v=>`<button data-v="${v}" aria-pressed="${state.vs===v}" ${v!=="all"?`title="On ${v}+ books"`:""}>${v==="all"?"All":v+"+"}</button>`).join("")}`);
   // book picker
   const want=localStorage.getItem("eslg:book")||"pp"; // your pick comes back as soon as its lines load
   if(books.length) state.book=books.includes(want)?want:books.includes(state.book)?state.book:books[0];
-  $("#picker").innerHTML=books.map(id=>{
+  put("#picker",books.map(id=>{
     const B=BOOKS[id];
     if(id!==state.book){ const e=bookRows(id).filter(v=>v.lean).length;
       return `<button class="bkbtn" data-b="${id}" data-tip="${B.label} · ${e} with an edge" aria-label="${B.label}, ${e} with an edge" style="--c:${B.color}">${LOGO(id)}${e?`<span class="bdg">${e>99?"99+":e}</span>`:""}</button>`; }
     const all=bookRows(id), edge=all.filter(v=>v.lean).length;
     return `<button class="bkbtn on" data-b="${id}" aria-pressed="true" style="--c:${B.color}">${LOGO(id)}<span class="nm">${B.label}<small>${all.length} lines</small></span><span class="ct">${edge}<small>WITH AN EDGE</small></span></button>`;
-  }).join("");
+  }).join(""));
   // game chips
   const counts={}; for(const v of bookRows(state.book)){ if(!(v.p.league in counts)) counts[v.p.league]=0; if(v.lean&&!isUsed(v.p)) counts[v.p.league]++; } // counts show everything available (not cut by 2+/3+/4+)
   const games=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
   if(state.game!=="ALL"&&!games.includes(state.game)) state.game="ALL";
   const total=Object.values(counts).reduce((a,b)=>a+b,0);
-  $("#games").innerHTML=[`<option value="ALL">All (${total})</option>`,
-    ...games.map(g=>`<option value="${esc(g)}">${esc(GAME_NAMES[g]||g)} (${counts[g]})</option>`)].join("");
+  put("#games",[`<option value="ALL">All (${total})</option>`,
+    ...games.map(g=>`<option value="${esc(g)}">${esc(GAME_NAMES[g]||g)} (${counts[g]})</option>`)].join(""));
   $("#games").value=state.game;
   // table
   const gt=cols(), B=BOOKS[state.book]||{label:"",color:"#555"};
   $("#head").style.gridTemplateColumns=gt;
-  $("#head").innerHTML=`<div>Player</div><div class="colProp">Prop</div><div class="c" title="${B.label}" aria-label="${B.label}">${BOOKS[state.book]?LOGO(state.book):B.label}</div><div class="c">${state.vs==="one"?LOGO(rival(state.book)):"Avg"}</div><div class="c colProp">Gap ${state.mode==="pct"?"%":""}</div><div class="c">Lean</div><div></div>`;
+  put("#head",`<div>Player</div><div class="colProp">Prop</div><div class="c" title="${B.label}" aria-label="${B.label}">${BOOKS[state.book]?LOGO(state.book):B.label}</div><div class="c">${state.vs==="one"?LOGO(rival(state.book)):"Avg"}</div><div class="c colProp">Gap ${state.mode==="pct"?"%":""}</div><div class="c">Lean</div><div></div>`);
   const r=rows();
-  $("#tabs").innerHTML=`<button data-t="lines" aria-pressed="${state.tab!=="slips"&&state.tab!=="hist"}">Lines</button><button data-t="slips" aria-pressed="${state.tab==="slips"}">Slips</button><button data-t="hist" aria-pressed="${state.tab==="hist"}">History</button>`;
+  put("#tabs",`<button data-t="lines" aria-pressed="${!["slips","hist","res"].includes(state.tab)}">Lines</button><button data-t="slips" aria-pressed="${state.tab==="slips"}">Slips</button><button data-t="res" aria-pressed="${state.tab==="res"}">Results</button><button data-t="hist" aria-pressed="${state.tab==="hist"}">History</button>`);
   $(".board").classList.toggle("corr",state.tab==="slips");
-  $(".board").classList.toggle("hist",state.tab==="hist");
+  $(".board").classList.toggle("hist",state.tab==="hist"||state.tab==="res");
+  if(state.tab==="res") return renderRes();
   if(state.tab==="slips") return renderSlips(r, B);
   if(state.tab==="hist") return renderHist();
   if(!r.length){
     if(state.loading||!books.length){ // skeleton rows only while lines are still on the way
       const b=(w,h=12)=>`<i class="skb" style="width:${w}px;height:${h}px"></i>`;
-      $("#list").innerHTML=Array.from({length:7},(_,i)=>`<div class="row sk" style="grid-template-columns:${gt};opacity:${1-i*.11}">
+      put("#list",Array.from({length:7},(_,i)=>`<div class="row sk" style="grid-template-columns:${gt};opacity:${1-i*.11}">
         <div>${b(90+((i*37)%60))}${b(150+((i*53)%70),9)}</div><div class="colProp">${b(100+((i*29)%40))}</div>
-        <div class="c">${b(46,26)}</div><div class="c">${b(46,26)}</div><div class="c colProp">${b(30)}</div><div class="c">${b(48)}</div></div>`).join("");
+        <div class="c">${b(46,26)}</div><div class="c">${b(46,26)}</div><div class="c colProp">${b(30)}</div><div class="c">${b(48)}</div></div>`).join(""));
       return;
     }
-    $("#list").innerHTML=`<div class="empty"><b>No edges right now</b><span>Lines move all day. Tap Refresh, or switch to “All” books.</span></div>`;
+    put("#list",whyEmpty());
     return;
   }
   const shown=r.slice(0,state.limit), dark=state.book==="ud"||state.book==="pl"?"#1c1400":"#fff";
-  $("#list").innerHTML=shown.map((v,i)=>{ const p=v.p, me=v.me;
+  put("#list",shown.map((v,i)=>{ const p=v.p, me=v.me;
     const arw=sideArw(me);
     const g=v.avg==null?"":state.mode==="num"?fmt(v.gap):v.pct+"%";
     return `<div class="row" style="grid-template-columns:${gt}" data-i="${i}" tabindex="0" role="button" aria-expanded="${state.open===p.id}">
-      <div class="who"><b>${esc(p.player)}<span class="tag">${esc(GAME_NAMES[p.league]||p.league)}</span>${copyBtn(p.player)}</b><span class="mt2">${esc(matchName(p.match))}${p.match&&p.start?" · ":""}${fmtTime(p.start)}</span><span class="prop">${esc(propTxt(p.stat))}</span></div>
+      <div class="who"><b>${esc(p.player)}<span class="tag">${esc(GAME_NAMES[p.league]||p.league)}</span>${copyBtn(p.player)}${addBtn(v)}</b><span class="mt2">${esc(matchName(p.match))}${p.match&&p.start?" · ":""}${fmtTime(p.start)}</span><span class="prop">${esc(propTxt(p.stat))}</span></div>
       <div class="prop colProp">${esc(propTxt(p.stat))}</div>
       <div class="c">${arw}<span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span>${me.fair!=null?`<span class="sub2">line ${fmt(me.line)}</span>`:""}</div>
-      <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg" ${state.vs==="one"?`style="background:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color};--glow:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color}"`:""}>${fmt(+v.avg.toFixed(1))}</span>${state.vs==="one"?sideArw(p.books[rival(state.book)]):sideArw({side:v.oside})}`}</div>
+      <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg" ${state.vs==="one"?`style="background:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color};--glow:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color}"`:""}>${v.est?"≈":""}${fmt(+v.avg.toFixed(1))}</span>${state.vs==="one"?sideArw(p.books[rival(state.book)]):sideArw({side:v.oside})}`}</div>
       <div class="c colProp"><span class="gapn">${g||'<span class="dash">–</span>'}</span></div>
       <div class="c">${v.lean?`<span class="lean ${v.lean==="OVER"?"o":"u"}">${v.consensus?`<i class="cdot" title="All ${v.consensus.n} other books are ${v.lean==="UNDER"?"lower":"higher"}"></i>`:""}${v.lean}</span>`:'<span class="dash">–</span>'}${v.lean?lchip(v,g):""}</div>
       <div class="c colProp"><label class="used" title="Used: hide this game"><input type="checkbox" data-used="${i}"></label></div>
     </div>${state.open===p.id?`<div class="xp">${matchView(v)}</div>`:""}`; }).join("")+(r.length>shown.length?`<button class="more" id="more"><span class="spin"></span>Loading more… ${r.length-shown.length} left</button>`:"")
-    +(USED.length?`<button class="unhide" id="unhide">${USED.length} used game${USED.length>1?"s":""} hidden · Show</button>`:"");
+    +(USED.length?`<button class="unhide" id="unhide">${USED.length} used game${USED.length>1?"s":""} hidden · Show</button>`:""));
   state.shown=shown;
   // load the next 50 when you scroll near the bottom
   const more=$("#more"); if(more){ moreObs.disconnect(); moreObs.observe(more); }
@@ -1051,6 +1104,67 @@ const moreObs=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ m
 const matchName=m=>String(m||"").replace(/\s+maps?\s*\d+(\s*[-+]\s*\d+)?\b/ig,"").trim(); // the prop column already says which maps
 const copyBtn=n=>`<button class="cp" data-copy-name="${esc(n)}" title="Copy name" aria-label="Copy ${esc(n)}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>`;
 // Betr and ParlayPlay only update while their tab is open (the add-on reads them off the page)
+/* ---------- Your slip: tap + on any line, odds update as you build ---------- */
+const PLUS='<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>', CHECK='<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 8.5l3.4 3.4L13 4.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let SLIP=store.get("eslg:slip")||[];
+const POWER={2:3,3:5,4:10,5:20,6:37.5};
+const addBtn=v=>{ const on=SLIP.some(s=>s.id===v.p.id); return `<button class="add${on?" on":""}" data-add="${esc(v.p.id)}" data-lean="${v.lean}" aria-pressed="${on}" aria-label="${on?"Remove from":"Add to"} your slip: ${esc(v.p.player)}" title="${on?"In your slip":"Add to slip"}">${on?CHECK:PLUS}</button>`; };
+function toggleLeg(id,lean){ const p=state.props.find(p=>p.id===id); if(!p) return;
+  if(SLIP.some(s=>s.id===id)) SLIP=SLIP.filter(s=>s.id!==id);
+  else { SLIP=SLIP.filter(s=>state.props.find(q=>q.id===s.id)?.player!==p.player); if(SLIP.length<6) SLIP.push({id,lean}); } // one line per player, six at most
+  store.set("eslg:slip",SLIP); render(); }
+const legViews=()=>SLIP.map(s=>{ const p=state.props.find(p=>p.id===s.id), v=p&&view(p,state.book); return v&&v.avg!=null?{...v,lean:s.lean}:null; }).filter(Boolean);
+const teamOf=v=>tnorm(teamInfo(v.p).team);
+// Chance every leg hits. Teammates rise and fall together, so each team shares one hidden "good day" factor.
+function slipOdds(legs){
+  const groups=[]; for(const v of legs){ const t=teamOf(v), g=t&&groups.find(g=>sameTeam(g.t,t)&&Math.abs((Date.parse(g.l[0].p.start)||0)-(Date.parse(v.p.start)||0))<90*60e3); if(g) g.l.push(v); else groups.push({t,l:[v]}); }
+  let p=1; for(const {l} of groups){ if(l.length===1){ p*=legP(l[0]); continue; }
+    if(l.length===2&&l[0].lean===l[1].lean){ p*=pairOdds(l[0],l[1]).p; continue; }
+    const rho=0.26, a=Math.sqrt(rho), b=Math.sqrt(1-rho), z=l.map(legZ), sg=l.map(v=>v.lean==="OVER"?1:-1); let s=0; const h=0.1;
+    for(let m=-6;m<=6.001;m+=h) s+=Math.exp(-m*m/2)/2.5066283*h*z.reduce((q,x,i)=>q*Phi((x+sg[i]*a*m)/b),1);
+    p*=s; }
+  return p; }
+function drawTray(){
+  const L=legViews(), el=$("#tray"); document.body.classList.toggle("slipon",!!L.length); el.hidden=!L.length; if(!L.length) return;
+  const n=L.length, x=POWER[n], p=slipOdds(L), ev=x?x*p-1:null, link=n>1?ppLink(L):null, teams=new Set(L.map(v=>teamOf(v)||v.p.player)).size;
+  put("#tray",`<div class="trl">${L.map(v=>`<span class="trc ${v.lean==="OVER"?"o":"u"}"><b>${esc(v.p.player)}</b>${v.lean==="OVER"?"▲":"▼"} ${fmt(v.me.line)}<small>${isHS(v)?"HS":"K"}</small><button data-add="${esc(v.p.id)}" aria-label="Remove ${esc(v.p.player)}">×</button></span>`).join("")}</div>
+    <div class="tro"><span title="Chance all ${n} hit">${(p*100).toFixed(1)}%</span>${ev!=null?`<em class="${ev<0?"neg":""}" title="${n}-pick at ${x}x">${ev>=0?"+":""}${(ev*100).toFixed(0)}% EV</em>`:""}
+    ${n>1&&teams<2?`<i class="trn">Needs 2 teams</i>`:link?`<a class="ppgo" href="${link}" target="_blank" rel="noopener">${LOGO("pp")}Play</a>`:""}<button class="trx" id="trayClear" aria-label="Clear slip">Clear</button></div>`);
+}
+/* ---------- Results: did PrizePicks move toward us before the game? ---------- */
+let edgeT=null;
+function recordEdges(){ clearTimeout(edgeT); edgeT=setTimeout(()=>{
+  if(!WORKER_URL||Date.now()-(state.at.pp||0)>10*60e3) return;
+  const sent=store.get("eslg:edges")||{}, now=Date.now(), out=[], keep=state.vs; let vs=[];
+  state.vs="all"; try{ vs=state.props.filter(p=>p.books.pp).map(p=>view(p,"pp")); }finally{ state.vs=keep; }
+  for(const v of vs){ if(!v.lean||v.est||!v.p.start) continue; const g=PH_GAME[v.p.league], sk=phStat(v.me.stat); if(!g||!sk) continue;
+    const k=`${g}|${phKey(v.me.name)}|${sk}|${v.me.start}`; if(sent[k]) continue; sent[k]=now;
+    out.push({game:g,pkey:phKey(v.me.name),name:v.me.name,opp:v.me.opp||(v.me.match||"").replace(/^.*\bvs\.?\s+/i,""),stat:sk,start:v.me.start,lean:v.lean,line:v.me.line,avg:+v.avg.toFixed(2),pct:v.pct,n:v.n,dot:!!v.consensus}); }
+  for(const k in sent) if(now-sent[k]>5*864e5) delete sent[k];
+  if(out.length) fetch(`${WBASE()}/edges`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rows:out})}).then(r=>r.ok&&store.set("eslg:edges",sent)).catch(()=>{});
+},4000); }
+let RES=null, resAt=0;
+function renderRes(){
+  $("#head").style.gridTemplateColumns=""; put("#head","");
+  if(Date.now()-resAt>5*60e3){ resAt=Date.now(); getJSON(`${WBASE()}/edges`).then(j=>{ RES=j; render(); }).catch(()=>{ resAt=0; }); }
+  if(!RES){ put("#list",`<div class="empty"><span class="spin"></span></div>`); return; }
+  const R=RES.rows.filter(x=>state.game==="ALL"||PH_GAME[state.game]===x.game).map(x=>({...x,mv:+((x.lean==="OVER"?1:-1)*(x.close-x.line)).toFixed(2)}));
+  if(!R.length){ put("#list",`<div class="empty"><b>No finished games yet</b><span>${RES.open?`Tracking ${RES.open} edge${RES.open>1?"s":""}. `:""}Each edge is checked against PrizePicks' last line before the game.</span></div>`); return; }
+  const sum=l=>{ const m=l.filter(x=>x.mv), up=m.filter(x=>x.mv>0).length; return { n:l.length, moved:m.length, way:m.length?Math.round(up/m.length*100):null, avg:l.length?l.reduce((s,x)=>s+x.mv,0)/l.length:0 }; };
+  const sg=n=>`${n>0?"+":n<0?"−":""}${Math.abs(n).toFixed(2)}`, tone=n=>n>0?"up":n<0?"dn":"";
+  const T=sum(R), line=(name,l)=>{ const s=sum(l); return s.n?`<div class="rr"><b>${name}</b><span>${s.n}</span><span class="${s.way==null?"":tone(s.way-50)}">${s.way==null?"–":s.way+"%"}</span><span class="${tone(s.avg)}">${sg(s.avg)}</span></div>`:""; };
+  put("#list",`<div class="res"><div class="rtop"><div><strong class="${T.way==null?"":tone(T.way-50)}">${T.way==null?"–":T.way+"%"}</strong><span>moved our way</span></div><div><strong class="${tone(T.avg)}">${sg(T.avg)}</strong><span>average move</span></div><div><strong>${T.n}</strong><span>edges</span></div></div>
+    <div class="rgrid"><div class="rt"><div class="rr rh"><b></b><span>Edges</span><span>Our way</span><span>Avg move</span></div>
+    ${line('<i class="cdot"></i>Green dot',R.filter(x=>x.dot))}${line("No dot",R.filter(x=>!x.dot))}${line("Gap 8%+",R.filter(x=>x.pct>=8))}${line("Gap 5–8%",R.filter(x=>x.pct>=5&&x.pct<8))}${line("Gap under 5%",R.filter(x=>x.pct<5))}${line("Overs",R.filter(x=>x.lean==="OVER"))}${line("Unders",R.filter(x=>x.lean==="UNDER"))}</div>
+    <div class="rt">${R.slice(0,40).map(x=>`<div class="rl"><b>${esc(x.name)}</b><small>${STAT_TAG[x.stat]||x.stat}</small><span class="lchip ${x.lean==="OVER"?"o":"u"}">${x.lean==="OVER"?"▲":"▼"} ${fmt(x.line)}</span><i>→ ${fmt(x.close)}</i><em class="${tone(x.mv)}">${x.mv?sg(x.mv):"0"}</em></div>`).join("")}</div></div></div>`);
+}
+/* ---------- Alerts: a new strong edge pops up while the board is open in a tab ---------- */
+const SEEN=new Set(), bornA=Date.now(); state.alert=localStorage.getItem("eslg:alert")==="1";
+function alertNew(){
+  const hot=rows().filter(v=>!v.est&&(v.consensus||v.pct>=5)), fresh=hot.filter(v=>!SEEN.has(v.p.id+v.lean)); hot.forEach(v=>SEEN.add(v.p.id+v.lean));
+  if(!fresh.length||!state.alert||Date.now()-bornA<60e3||!("Notification" in window)||Notification.permission!=="granted") return;
+  const say=v=>`${v.p.player} ${v.lean.toLowerCase()} ${fmt(v.me.line)}, others ${fmt(+v.avg.toFixed(1))}`;
+  try{ const n=new Notification(fresh.length>1?`${fresh.length} new edges`:`${GAME_NAMES[fresh[0].p.league]||""} edge`,{body:fresh.slice(0,4).map(say).join("\n"),icon:"/touch.png",tag:"edge"}); n.onclick=()=>{ window.focus(); n.close(); }; }catch{} }
 const LIVE=[{id:"bt",url:"https://apps.betr.app/picks/home/CSGO"},{id:"pl",url:"https://parlayplay.io/?board=1"}];
 function renderLive(){
   const items=LIVE.filter(x=>!state.off.has(x.id)).map(x=>{ const at=state.at[x.id], fresh=at&&Date.now()-at<20*60e3;
@@ -1067,7 +1181,7 @@ function bvn(a,b,r){ // P(Z1<a, Z2<b), correlation r
 const isHS=v=>/headshot/i.test(v.p.key);
 // Best guess of the true line: this book's own line counts as one vote next to the others.
 // One other book moves it halfway, three move it three quarters. Agreement is worth more than one big outlier.
-const trueLine=v=>v.me.eff+(v.avg-v.me.eff)*v.n/(v.n+1);
+const trueLine=v=>v.me.eff+(v.avg-v.me.eff)*v.w/(v.w+1);
 function legZ(v){ // z such that P(this lean hits) = Phi(z)
   const L=v.me.line, mu=trueLine(v), sd=(isHS(v)?1.25:1.2)*Math.sqrt(Math.max(mu,1));
   const half=Math.abs(L%1-0.5)<1e-9;
@@ -1110,19 +1224,19 @@ const ppLink=legs=>{ if(state.book!=="pp"||legs.some(v=>!v.p.books.pp?.pid)) ret
   return "https://app.prizepicks.com/?projections="+legs.map(v=>`${v.p.books.pp.pid}-${v.lean==="OVER"?"o":"u"}-${v.p.books.pp.line}`).join(","); };
 function renderSlips(r, B){
   const S=buildSlips(r); state.cviews=[];
-  $("#head").style.gridTemplateColumns=""; $("#head").innerHTML="";
+  $("#head").style.gridTemplateColumns=""; put("#head","");
   const dark=state.book==="ud"||state.book==="pl"?"#1c1400":"#fff";
   const leg=v=>{ const i=state.cviews.push(v)-1, me=v.me;
     return `<div class="sl" data-cv="${i}"><span class="sln"><b>${esc(v.p.player)}</b><span class="tag">${esc(GAME_NAMES[v.p.league]||v.p.league)}</span>${copyBtn(v.p.player)}</span><span class="slteam">${esc(teamInfo(v.p).team||"")}<em> · ${esc(propTxt(v.p.stat))}</em></span>
       <span class="slp">${esc(propTxt(v.p.stat))}</span><span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span>
-      <span class="sla">${fmt(+v.avg.toFixed(1))}</span><span class="lean ${v.lean==="OVER"?"o":"u"}">${v.lean}${v.consensus?'<i class="cdot"></i>':""}</span>${lchip(v,state.mode==="num"?fmt(v.gap):v.pct+"%")}</div>`; };
+      <span class="sla">${v.est?"≈":""}${fmt(+v.avg.toFixed(1))}</span><span class="lean ${v.lean==="OVER"?"o":"u"}">${v.lean}${v.consensus?'<i class="cdot"></i>':""}</span>${lchip(v,state.mode==="num"?fmt(v.gap):v.pct+"%")}</div>`; };
   const card=(s,k,n)=>{ const legs=s.duos.flatMap(d=>d.legs).concat(s.single?[s.single]:[]), link=ppLink(legs);
     const t0=legs.map(v=>v.p.start).filter(Boolean).sort((a,b)=>Date.parse(a)-Date.parse(b))[0];
     return `<div class="slip">${t0?(m=>`<span class="slt${m>=0&&m<60?" soon":""}">${fmtTime(t0)}${m>=0&&m<60?` · in ${m}m`:""} <span class="slsz">· ${n}-man</span></span>`)(Math.round((Date.parse(t0)-Date.now())/60e3)):""}<span class="slk">${k+1}</span><div class="sllegs">${s.duos.map(d=>`<div class="sld">${d.legs.map(leg).join("")}</div>`).join("")}${s.single?`<div class="sls">${leg(s.single)}</div>`:""}</div>
       <div class="slo"><span title="Chance all ${n} hit">${(s.p*100).toFixed(1)}%</span><em class="${s.ev<0?"neg":""}" title="${n}-pick Power Play at ${PAY[n]}x">${s.ev>=0?"+":""}${(s.ev*100).toFixed(0)}% EV</em>
       ${link?`<a class="ppgo" href="${link}" target="_blank" rel="noopener" title="Open this slip on PrizePicks">${LOGO("pp")}Play</a>`:""}</div></div>`; };
   const all=[...S.four.map(s=>({s,n:4})),...S.three.map(s=>({s,n:3}))].sort((a,b)=>b.s.ev-a.s.ev||b.s.dots-a.s.dots);
-  $("#list").innerHTML=all.length?all.map((x,k)=>card(x.s,k,x.n)).join(""):`<div class="empty"><b>0 slips found</b></div>`;
+  put("#list",all.length?all.map((x,k)=>card(x.s,k,x.n)).join(""):`<div class="empty"><b>0 slips found</b></div>`);
 }
 /* ---------- History: line history, expected line from win %, gap and pick ---------- */
 let PH=null, phLoading=false, HCACHE={};
@@ -1231,14 +1345,14 @@ function phCard(e,w){
 }
 const abbrT=n=>{ n=String(n||"").trim(); const w=n.split(/\s+/); return (n.length<=6?n:w.length>1?w.map(x=>x[0]).join(""):n.slice(0,5)).toUpperCase(); };
 function renderHist(){
-  $("#head").style.gridTemplateColumns=""; $("#head").innerHTML="";
-  if(!PH){ $("#list").innerHTML=`<div class="empty"><span class="spin"></span></div>`;
+  $("#head").style.gridTemplateColumns=""; put("#head","");
+  if(!PH){ put("#list",`<div class="empty"><span class="spin"></span></div>`);
     loadPH();
     return; }
   const all=phEntries(), scored=all.map(e=>({e,s:phScore(e)}));
   const ranked=scored.filter(x=>x.s!=null).sort((a,b)=>Math.abs(b.s)-Math.abs(a.s));
   const noWin=scored.filter(x=>x.s==null&&x.e.hist.length), noHist=scored.filter(x=>!x.e.hist.length);
-  if(!all.length){ $("#list").innerHTML=`<div class="empty"><b>No lines</b></div>`; return; }
+  if(!all.length){ put("#list",`<div class="empty"><b>No lines</b></div>`); return; }
   if(!state.phSel||!all.some(e=>e.id===state.phSel)) state.phSel=(ranked[0]||noWin[0]||noHist[0]).e.id;
   const max=Math.max(1e-9,...ranked.map(x=>Math.abs(x.s)));
   const row=(x,i)=>{ const e=x.e, sc=x.s, g=sc==null?null:Math.round(sc*10)/10, c=g>0?"up":g<0?"dn":"", w=sc==null?0:Math.abs(sc)/max*50;
@@ -1248,9 +1362,9 @@ function renderHist(){
   const grp=(t,l)=>l.length?`<div class="phg">${t}</div>${l.map(x=>row(x,null)).join("")}`:"";
   const sel=all.find(e=>e.id===state.phSel), mine=all.filter(e=>phKey(e.name)===phKey(sel.name)).sort((a,b)=>(b.id===sel.id)-(a.id===sel.id));
   const w=Math.max(420,Math.min(760,(document.querySelector(".board")?.clientWidth||1100)-380));
-  $("#list").innerHTML=`<div class="ph"><aside class="phs"><div class="pht"><div class="ut" id="phBasis"><span data-v="exp" class="${state.phBasis!=="avg"?"on":""}">Exp</span><span data-v="avg" class="${state.phBasis==="avg"?"on":""}">Avg</span></div></div>
+  put("#list",`<div class="ph"><aside class="phs"><div class="pht"><div class="ut" id="phBasis"><span data-v="exp" class="${state.phBasis!=="avg"?"on":""}">Exp</span><span data-v="avg" class="${state.phBasis==="avg"?"on":""}">Avg</span></div></div>
       ${ranked.map((x,i)=>row(x,i)).join("")}${grp("No win % yet",state.phBasis==="avg"?[]:noWin)}${grp("No history",noHist)}</aside>
-    <div class="phm"><div class="phn"><b>${esc(sel.name)}</b><span>${esc(sel.team||"")}</span>${copyBtn(sel.name)}</div>${mine.map(e=>phCard(e,w)).join("")}</div></div>`;
+    <div class="phm"><div class="phn"><b>${esc(sel.name)}</b><span>${esc(sel.team||"")}</span>${copyBtn(sel.name)}</div>${mine.map(e=>phCard(e,w)).join("")}</div></div>`);
 }
 function linesHTML(v){
   const p=v.p, id=state.book, list=Object.entries(p.books).sort((a,b)=>(b[0]===id)-(a[0]===id)||a[1].eff-b[1].eff);
@@ -1258,7 +1372,7 @@ function linesHTML(v){
   const moved=!v.me?`No ${BOOKS[id].label} line`:op&&op.v!==v.me.line?`Moved from ${fmt(op.v)} to ${fmt(v.me.line)}`:`No line movement${op?` (opened at ${fmt(op.v)})`:""}`;
   // the best book for the lean (highest line for UNDER, lowest for OVER) is shown in green
   const effs=list.map(([,r])=>r.eff), bestV=v.lean==="UNDER"?Math.max(...effs):v.lean==="OVER"?Math.min(...effs):null;
-  return { moved, rows: list.map(([b,r])=>`<div class="bk ${b===id?"you":""} ${bestV!=null&&r.eff===bestV?"best":""}">${LOGO(b)}<span class="n">${BOOKS[b].label}${b===id?" (you)":""}${r.side!=="both"?` <small style="color:var(--muted)">(${r.side} only)</small>`:""}</span><span class="v">${fmt(r.fair??r.line)}${r.fair!=null?`<small>line ${fmt(r.line)}</small>`:""}</span></div>`).join(""),
+  return { moved, rows: list.map(([b,r])=>`<div class="bk ${b===id?"you":""} ${bestV!=null&&r.eff===bestV?"best":""}">${LOGO(b)}<span class="n">${BOOKS[b].label}${b===id?" (you)":""}${r.side!=="both"?` <small style="color:var(--muted)">(${r.side} only)</small>`:""}</span><span class="v">${r.est?"≈":""}${fmt(r.fair??r.line)}${r.est?`<small>Maps 1+2: ${fmt(r.est)}</small>`:r.fair!=null?`<small>line ${fmt(r.line)}</small>`:""}</span></div>`).join(""),
     note:"" };
 }
 function showTip(row){ showTipFor(state.shown[+row.dataset.i], row.querySelector(".c .pill")||row.querySelectorAll(".c")[0]); } // line up with the book's own line
@@ -1319,9 +1433,9 @@ function matchView(v){
   const gapTxt=qv=>qv.avg==null||!qv.me?"–":state.mode==="num"?fmt(qv.gap):qv.pct+"%";
   const line=(qv)=>{ const q=qv.p, r=q.books[state.book];
     state.mviews[q.id]=qv;
-    return `<div class="mrow${isMe(q)?" me":""}" data-pid="${esc(q.id)}"><span class="mn">${esc(q.player)}${kinds?`<span class="skd">${/headshots/.test(sk(q.key))?"Headshots":"Kills"}</span>`:""}${copyBtn(q.player)}</span>
+    return `<div class="mrow${isMe(q)?" me":""}" data-pid="${esc(q.id)}"><span class="mn">${esc(q.player)}${kinds?`<span class="skd">${/headshots/.test(sk(q.key))?"Headshots":"Kills"}</span>`:""}${copyBtn(q.player)}${qv.lean&&qv.me?addBtn(qv):""}</span>
       <span class="mv2">${r?fmt(r.fair??r.line):"–"}</span>
-      <span class="mv2 avgc">${qv.avg!=null?fmt(+qv.avg.toFixed(1)):"–"}</span>
+      <span class="mv2 avgc">${qv.avg!=null?(qv.est?"≈":"")+fmt(+qv.avg.toFixed(1)):"–"}</span>
       <span class="mv2">${gapTxt(qv)}</span>
       <span class="mv2"><span class="lean ${qv.lean==="OVER"?"o":qv.lean==="UNDER"?"u":""}">${qv.lean||"–"}${qv.consensus?`<i class="cdot" title="All ${qv.consensus.n} other books are ${qv.lean==="UNDER"?"lower":"higher"}"></i>`:""}</span></span></div>`; };
   const block=(title,list,team)=>list.length?`<div class="team"><h4>${title}${team?` <span>${esc(team)}</span>`:""}</h4><div class="mrow mh"><span class="mn">Player</span><span class="mv2" title="${BOOKS[state.book].label}">${LOGO(state.book)}</span><span class="mv2">Avg</span><span class="mv2">Gap${state.mode==="pct"?" %":""}</span><span class="mv2">Lean</span></div>${list.map(line).join("")}</div>`:"";
@@ -1384,6 +1498,10 @@ window.__lg=state; // for debugging in the console
 $("#mixSw").checked=state.mix;
 state.both=localStorage.getItem("eslg:both")==="1"; $("#bothSw").checked=state.both;
 $("#bothSw").addEventListener("change",e=>{ state.both=e.target.checked; localStorage.setItem("eslg:both",state.both?"1":"0"); state.limit=50; render(); });
+if(!("Notification" in window)||matchMedia("(pointer:coarse)").matches) $("#alertRow").hidden=true;
+$("#alertSw").checked=state.alert&&"Notification" in window&&Notification.permission==="granted";
+$("#alertSw").addEventListener("change",async e=>{ let on=e.target.checked; if(on&&Notification.permission!=="granted") on=(await Notification.requestPermission())==="granted"; e.target.checked=state.alert=on; localStorage.setItem("eslg:alert",on?"1":"0"); });
+$("#tray").addEventListener("click",e=>{ if(e.target.id==="trayClear"){ SLIP=[]; store.set("eslg:slip",SLIP); render(); return; } const a=e.target.closest("[data-add]"); if(a) toggleLeg(a.dataset.add); });
 $("#mixSw").addEventListener("change",e=>{ state.mix=e.target.checked; localStorage.setItem("eslg:mix",state.mix?"1":"0"); render(); });
 $("#tabs").addEventListener("click",e=>{ const t=e.target.closest("button")?.dataset.t; if(!t) return; state.tab=t; localStorage.setItem("eslg:tab",t); hideTip(); render(); });
 $("#booksBtn").addEventListener("click",e=>{ e.stopPropagation(); const m=$("#booksMenu"); m.hidden=!m.hidden; $("#booksBtn").setAttribute("aria-expanded",!m.hidden); if(!m.hidden) renderBooksMenu(); });
@@ -1414,6 +1532,9 @@ $("#paste").addEventListener("input",e=>{ const t=e.target.value.trim(); if(t&&i
 $("#aliasSave").addEventListener("click",()=>{ const t=$("#aliasBox").value; ALIAS=parseAliases(t); store.set("lg:aliases",t); compute(); render(); $("#aliasMsg").textContent="Saved."; });
 $("#list").addEventListener("click",async e=>{ const cp=e.target.closest("[data-copy-name]");
   if(cp){ e.stopPropagation(); try{ await navigator.clipboard.writeText(cp.dataset.copyName); cp.classList.add("ok"); cp.title="Copied"; setTimeout(()=>{ cp.classList.remove("ok"); cp.title="Copy name"; },1200); }catch{} return; }
+  const ad=e.target.closest("[data-add]"); if(ad){ e.stopPropagation(); toggleLeg(ad.dataset.add,ad.dataset.lean); return; }
+  const fx=e.target.closest("[data-fix]")?.dataset.fix; if(fx){ const all=fx==="every"; if(all||fx==="q"){ state.q=""; $("#q").value=""; } if(all||fx==="game") state.game="ALL";
+    if(all||fx==="both"){ state.both=false; $("#bothSw").checked=false; localStorage.setItem("eslg:both","0"); } if(all||fx==="vs"){ state.vs="all"; localStorage.setItem("eslg:vs","all"); } VCACHE={}; render(); return; }
   const k=e.target.closest("[data-k]"); if(k){ state.xpKind=k.dataset.k; render(); return; }
   const u=e.target.closest("[data-used]"); if(u){ e.stopPropagation(); const v=state.shown[+u.dataset.used]; if(v){ USED.push(gameOf(v.p)); saveUsed(); hideTip(); render(); } return; }
   if(e.target.closest(".used")){ e.stopPropagation(); return; }
