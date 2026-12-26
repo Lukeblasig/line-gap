@@ -797,7 +797,7 @@ function apply(j){
 const LAST="eslg:last";
 const keep=text=>{ try{ localStorage.setItem(LAST,text); }catch{ try{ localStorage.removeItem(LAST); }catch{} } };
 // A newer version is out: switch to it, but never while the app is being used
-const APP_VER="cc3bb54a68"; let touched=false; const born=Date.now();
+const APP_VER="be78e053bc"; let touched=false; const born=Date.now();
 for(const ev of ["pointerdown","keydown","wheel","touchmove"]) window.addEventListener(ev,()=>{ touched=true; },{passive:true});
 async function newVersion(v){
   if(!v||v===APP_VER||!(document.hidden||(!touched&&Date.now()-born<10e3))) return;
@@ -1090,7 +1090,7 @@ function render(){
       <div class="who"><b>${esc(p.player)}<span class="tag">${esc(GAME_NAMES[p.league]||p.league)}</span>${copyBtn(p.player)}${addBtn(v)}</b><span class="mt2">${esc(matchName(p.match))}${p.match&&p.start?" · ":""}${fmtTime(p.start)}</span><span class="prop">${esc(propTxt(p.stat))}</span></div>
       <div class="prop colProp">${esc(propTxt(p.stat))}</div>
       <div class="c">${arw}<span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span>${me.fair!=null?`<span class="sub2">line ${fmt(me.line)}</span>`:""}</div>
-      <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg" ${state.vs==="one"?`style="background:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color};--glow:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color}"`:""}>${v.est?"≈":""}${fmt(+v.avg.toFixed(1))}</span>${state.vs==="one"?sideArw(p.books[rival(state.book)]):sideArw({side:v.oside})}`}</div>
+      <div class="c">${v.avg==null?'<span class="dash">–</span>':`<span class="pill avg" ${state.vs==="one"?`style="background:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color};--glow:${PILL[rival(state.book)]||BOOKS[rival(state.book)].color}"`:""}>${fmt(+v.avg.toFixed(1))}</span>${state.vs==="one"?sideArw(p.books[rival(state.book)]):sideArw({side:v.oside})}`}</div>
       <div class="c colProp"><span class="gapn">${g||'<span class="dash">–</span>'}</span></div>
       <div class="c">${v.lean?`<span class="lean ${v.lean==="OVER"?"o":"u"}">${v.consensus?`<i class="cdot" title="All ${v.consensus.n} other books are ${v.lean==="UNDER"?"lower":"higher"}"></i>`:""}${v.lean}</span>`:'<span class="dash">–</span>'}${v.lean?lchip(v,g):""}</div>
       <div class="c colProp"><label class="used" title="Used: hide this game"><input type="checkbox" data-used="${i}"></label></div>
@@ -1229,7 +1229,7 @@ function renderSlips(r, B){
   const leg=v=>{ const i=state.cviews.push(v)-1, me=v.me;
     return `<div class="sl" data-cv="${i}"><span class="sln"><b>${esc(v.p.player)}</b><span class="tag">${esc(GAME_NAMES[v.p.league]||v.p.league)}</span>${copyBtn(v.p.player)}</span><span class="slteam">${esc(teamInfo(v.p).team||"")}<em> · ${esc(propTxt(v.p.stat))}</em></span>
       <span class="slp">${esc(propTxt(v.p.stat))}</span><span class="pill" style="background:${B.color};color:${dark};--glow:${B.color}">${fmt(me.fair??me.line)}</span>
-      <span class="sla">${v.est?"≈":""}${fmt(+v.avg.toFixed(1))}</span><span class="lean ${v.lean==="OVER"?"o":"u"}">${v.lean}${v.consensus?'<i class="cdot"></i>':""}</span>${lchip(v,state.mode==="num"?fmt(v.gap):v.pct+"%")}</div>`; };
+      <span class="sla">${fmt(+v.avg.toFixed(1))}</span><span class="lean ${v.lean==="OVER"?"o":"u"}">${v.lean}${v.consensus?'<i class="cdot"></i>':""}</span>${lchip(v,state.mode==="num"?fmt(v.gap):v.pct+"%")}</div>`; };
   const card=(s,k,n)=>{ const legs=s.duos.flatMap(d=>d.legs).concat(s.single?[s.single]:[]), link=ppLink(legs);
     const t0=legs.map(v=>v.p.start).filter(Boolean).sort((a,b)=>Date.parse(a)-Date.parse(b))[0];
     return `<div class="slip">${t0?(m=>`<span class="slt${m>=0&&m<60?" soon":""}">${fmtTime(t0)}${m>=0&&m<60?` · in ${m}m`:""} <span class="slsz">· ${n}-man</span></span>`)(Math.round((Date.parse(t0)-Date.now())/60e3)):""}<span class="slk">${k+1}</span><div class="sllegs">${s.duos.map(d=>`<div class="sld">${d.legs.map(leg).join("")}</div>`).join("")}${s.single?`<div class="sls">${leg(s.single)}</div>`:""}</div>
@@ -1372,7 +1372,7 @@ function linesHTML(v){
   const moved=!v.me?`No ${BOOKS[id].label} line`:op&&op.v!==v.me.line?`Moved from ${fmt(op.v)} to ${fmt(v.me.line)}`:`No line movement${op?` (opened at ${fmt(op.v)})`:""}`;
   // the best book for the lean (highest line for UNDER, lowest for OVER) is shown in green
   const effs=list.map(([,r])=>r.eff), bestV=v.lean==="UNDER"?Math.max(...effs):v.lean==="OVER"?Math.min(...effs):null;
-  return { moved, rows: list.map(([b,r])=>`<div class="bk ${b===id?"you":""} ${bestV!=null&&r.eff===bestV?"best":""}">${LOGO(b)}<span class="n">${BOOKS[b].label}${b===id?" (you)":""}${r.side!=="both"?` <small style="color:var(--muted)">(${r.side} only)</small>`:""}</span><span class="v">${r.est?"≈":""}${fmt(r.fair??r.line)}${r.est?`<small>Maps 1+2: ${fmt(r.est)}</small>`:r.fair!=null?`<small>line ${fmt(r.line)}</small>`:""}</span></div>`).join(""),
+  return { moved, rows: list.map(([b,r])=>`<div class="bk ${b===id?"you":""} ${bestV!=null&&r.eff===bestV?"best":""}">${LOGO(b)}<span class="n">${BOOKS[b].label}${b===id?" (you)":""}${r.side!=="both"?` <small style="color:var(--muted)">(${r.side} only)</small>`:""}</span><span class="v">${fmt(r.fair??r.line)}${r.est?`<small>Maps 1+2: ${fmt(r.est)}</small>`:r.fair!=null?`<small>line ${fmt(r.line)}</small>`:""}</span></div>`).join(""),
     note:"" };
 }
 function showTip(row){ showTipFor(state.shown[+row.dataset.i], row.querySelector(".c .pill")||row.querySelectorAll(".c")[0]); } // line up with the book's own line
@@ -1435,7 +1435,7 @@ function matchView(v){
     state.mviews[q.id]=qv;
     return `<div class="mrow${isMe(q)?" me":""}" data-pid="${esc(q.id)}"><span class="mn">${esc(q.player)}${kinds?`<span class="skd">${/headshots/.test(sk(q.key))?"Headshots":"Kills"}</span>`:""}${copyBtn(q.player)}${qv.lean&&qv.me?addBtn(qv):""}</span>
       <span class="mv2">${r?fmt(r.fair??r.line):"–"}</span>
-      <span class="mv2 avgc">${qv.avg!=null?(qv.est?"≈":"")+fmt(+qv.avg.toFixed(1)):"–"}</span>
+      <span class="mv2 avgc">${qv.avg!=null?fmt(+qv.avg.toFixed(1)):"–"}</span>
       <span class="mv2">${gapTxt(qv)}</span>
       <span class="mv2"><span class="lean ${qv.lean==="OVER"?"o":qv.lean==="UNDER"?"u":""}">${qv.lean||"–"}${qv.consensus?`<i class="cdot" title="All ${qv.consensus.n} other books are ${qv.lean==="UNDER"?"lower":"higher"}"></i>`:""}</span></span></div>`; };
   const block=(title,list,team)=>list.length?`<div class="team"><h4>${title}${team?` <span>${esc(team)}</span>`:""}</h4><div class="mrow mh"><span class="mn">Player</span><span class="mv2" title="${BOOKS[state.book].label}">${LOGO(state.book)}</span><span class="mv2">Avg</span><span class="mv2">Gap${state.mode==="pct"?" %":""}</span><span class="mv2">Lean</span></div>${list.map(line).join("")}</div>`:"";
